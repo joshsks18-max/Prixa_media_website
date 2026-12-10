@@ -1,6 +1,8 @@
 # Deployment
 
-Nothing is deployed yet. **Choose the host with the owner before the first deploy**, and do not turn on any paid service without approval.
+Nothing is deployed yet. **Host chosen by the owner on 2026-12-10: Netlify Free.** `netlify.toml` holds the build settings. Do not turn on any paid service without approval.
+
+Netlify steps: sign in at app.netlify.com with GitHub → Add new project → Import from GitHub → `Prixa_media_website` → branch `build/website` (or `main` once merged) → add the environment variables → Deploy. Netlify gives a free `*.netlify.app` address first; add `prixamedia.digital` under Domain management when ready.
 
 ## 1. Choose a host
 
