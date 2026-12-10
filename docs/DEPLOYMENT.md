@@ -30,6 +30,8 @@ Either way, connect the GitHub repository, set the build command to `npm run bui
 5. **Authentication → URL configuration**: set the Site URL to `https://prixamedia.digital`.
 6. Copy the project URL, anon key and service-role key into the host's environment variables. The service-role key goes only in `SUPABASE_SERVICE_ROLE_KEY`.
 
+Netlify only picks up new environment variables on the next deploy. Any push to `main` redeploys; in the Netlify dashboard the button is under the project's **Deploys** tab › **Trigger deploy** › **Deploy site**.
+
 ## 3. Secrets
 
 Generate `CRON_SECRET`, `UNSUBSCRIBE_SECRET` and `IP_HASH_SALT` with `openssl rand -base64 32` and set them on the host.
