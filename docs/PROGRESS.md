@@ -31,9 +31,14 @@ Branch `build/website`. Last updated 2026-12-10.
 - The reminder form overflowed its card on narrow screens.
 - The blog editor page had no h1.
 
+## Deployment
+
+- Live on Netlify Free at https://prixamedia.netlify.app (builds `main`).
+- Supabase project `prixa-media` (Mumbai, free) with all migrations applied; owner account set as CRM admin.
+
 ## Next
 
-1. Owner chooses the host (Netlify Free or Vercel Pro) and creates the Supabase project; then follow `DEPLOYMENT.md`.
+1. Connect the `prixamedia.digital` domain in Netlify and set `NEXT_PUBLIC_SITE_URL`.
 2. Official logo and social links.
 3. Legal review of the privacy policy and terms.
 4. Activate integrations one at a time with approval (`INTEGRATIONS.md`).
