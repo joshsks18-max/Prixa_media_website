@@ -1,0 +1,183 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { brand, whatsappHref } from "@/config/brand";
+import { consultationCta } from "@/config/navigation";
+import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
+import { track } from "@/lib/analytics/events";
+
+const ChatWidget = dynamic(() => import("@/components/chatbot/ChatWidget").then((m) => m.ChatWidget), {
+  ssr: false,
+});
+
+/**
+ * Global contact features in one component so nothing overlaps:
+ * - Desktop: floating cluster bottom-right (assistant, WhatsApp, call, email).
+ * - Mobile: one sticky bottom bar (consultation CTA, WhatsApp, call, assistant).
+ * The chat panel opens above whichever control launched it.
+ */
+export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
+  const pathname = usePathname() || "/";
+  const [chatOpen, setChatOpen] = useState(false);
+  const [showBar, setShowBar] = useState(false);
+  const hideCta = pathname.startsWith("/enquiry") || pathname.startsWith("/thank-you");
+
+  useEffect(() => {
+    const onScroll = () => setShowBar(window.scrollY > 320);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const openChat = () => {
+    setChatOpen(true);
+    track("chatbot_open", { mode: aiEnabled ? "ai" : "guide" });
+  };
+  const assistantLabel = aiEnabled ? "Open Prixa AI assistant" : "Open service guide";
+
+  return (
+    <>
+      {/* Desktop cluster */}
+      <div className="fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-3 lg:flex" aria-label="Contact options">
+        <FloatingLink
+          href={brand.email.href}
+          label={`Email ${brand.email.address}`}
+          onClick={() => track("email_click", { location: "dock" })}
+        >
+          <Icon name="mail" size={19} />
+        </FloatingLink>
+        <FloatingLink
+          href={brand.phone.href}
+          label={`Call ${brand.phone.display}`}
+          onClick={() => track("phone_click", { location: "dock" })}
+        >
+          <Icon name="phone" size={19} />
+        </FloatingLink>
+        <FloatingLink
+          href={whatsappHref()}
+          external
+          label="Chat with Prixa Media on WhatsApp"
+          className="bg-[#1f9d55] text-white hover:bg-[#188647] border-transparent"
+          onClick={() => track("whatsapp_click", { location: "dock" })}
+        >
+          <WhatsAppGlyph size={22} />
+        </FloatingLink>
+        <button
+          type="button"
+          onClick={openChat}
+          aria-haspopup="dialog"
+          aria-expanded={chatOpen}
+          className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-primary pl-4 pr-5 font-semibold text-on-primary shadow-[0_16px_40px_-16px_var(--primary)] transition-colors hover:bg-primary-hover"
+        >
+          <Icon name="chat" size={20} />
+          <span>{aiEnabled ? "Ask Prixa AI" : "Find the right service"}</span>
+          <span className="sr-only">{assistantLabel}</span>
+        </button>
+      </div>
+
+      {/* Mobile sticky bar */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 px-3 pt-2.5 backdrop-blur-md transition-transform duration-300 lg:hidden ${
+          showBar || hideCta ? "translate-y-0" : "translate-y-full"
+        }`}
+        style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
+        inert={!(showBar || hideCta) || undefined}
+      >
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          {!hideCta && (
+            <Link
+              href={consultationCta.href}
+              onClick={() => track("consultation_cta_click", { location: "mobile_bar" })}
+              className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary"
+            >
+              <span className="truncate">{consultationCta.label}</span>
+            </Link>
+          )}
+          <div className={`flex gap-2 ${hideCta ? "w-full justify-center" : ""}`}>
+            <BarIcon
+              href={whatsappHref()}
+              external
+              label="WhatsApp"
+              onClick={() => track("whatsapp_click", { location: "mobile_bar" })}
+            >
+              <WhatsAppGlyph size={21} />
+            </BarIcon>
+            <BarIcon href={brand.phone.href} label="Call" onClick={() => track("phone_click", { location: "mobile_bar" })}>
+              <Icon name="phone" size={20} />
+            </BarIcon>
+            <button
+              type="button"
+              onClick={openChat}
+              aria-label={assistantLabel}
+              aria-haspopup="dialog"
+              aria-expanded={chatOpen}
+              className="inline-flex size-12 items-center justify-center rounded-full border border-line text-ink"
+            >
+              <Icon name="chat" size={20} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {chatOpen && <ChatWidget aiEnabled={aiEnabled} onClose={() => setChatOpen(false)} />}
+    </>
+  );
+}
+
+function FloatingLink({
+  href,
+  label,
+  external,
+  className = "",
+  children,
+  onClick,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  className?: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`inline-flex size-12 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_10px_30px_-18px_hsl(var(--shadow-color)/0.6)] transition-colors hover:border-primary hover:text-primary ${className}`}
+    >
+      {children}
+    </a>
+  );
+}
+
+function BarIcon({
+  href,
+  label,
+  external,
+  children,
+  onClick,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  children: React.ReactNode;
+  onClick?: () => void;
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      onClick={onClick}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="inline-flex size-12 items-center justify-center rounded-full border border-line text-ink"
+    >
+      {children}
+    </a>
+  );
+}

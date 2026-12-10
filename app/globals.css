@@ -333,3 +333,10 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* SMIL animations ignore CSS transition overrides, so hide their moving parts for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .smil-motion {
+    display: none;
+  }
+}
