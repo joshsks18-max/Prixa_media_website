@@ -1,0 +1,335 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by data-theme on <html>, set before first paint by the inline theme script. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   --------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-2: #f5f7fc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --accent-bg: #eaf0ff;
+  --accent-soft: #a5c7ff;
+  --primary: #2453e6;
+  --primary-hover: #1c43c2;
+  --on-primary: #ffffff;
+  --text: #111c38;
+  --text-2: #526079;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --focus: #2453e6;
+  --success: #0f7b4b;
+  --warning: #a15c07;
+  --danger: #c0262d;
+  --shadow-color: 222 60% 25%;
+  --hero-glow: rgba(36, 83, 230, 0.1);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+
+  --container: 1440px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --section-y: clamp(72px, 10vw, 144px);
+  --header-h: 76px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #080d19;
+  --bg-2: #101827;
+  --surface: #131e31;
+  --surface-raised: #17243b;
+  --accent-bg: #111d3b;
+  --accent-soft: #3a5bc4;
+  --primary: #6488ff;
+  --primary-hover: #84a1ff;
+  --on-primary: #080d19;
+  --text: #f8fafc;
+  --text-2: #a0aec0;
+  --border: #25324a;
+  --border-strong: #33435f;
+  --focus: #84a1ff;
+  --success: #4ccf8f;
+  --warning: #f2b553;
+  --danger: #ff7a7f;
+  --shadow-color: 222 70% 2%;
+  --hero-glow: rgba(100, 136, 255, 0.14);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --ease-out: var(--ease-out);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+/* Smooth colour change when the user switches theme (disabled for reduced motion). */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 280ms var(--ease-out),
+    border-color 280ms var(--ease-out),
+    color 200ms var(--ease-out),
+    fill 200ms var(--ease-out) !important;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--text);
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------------
+   Type scale (Manrope display, Inter body)
+   --------------------------------------------------------------------------- */
+@utility text-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.625rem, 1.4rem + 5.6vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+@utility text-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+@utility text-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+@utility text-eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Layout primitives: 4 / 8 / 12 column grid
+   --------------------------------------------------------------------------- */
+@utility container-x {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility grid-cols-site {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px);
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+@utility section-y {
+  padding-block: var(--section-y);
+}
+@utility measure {
+  max-width: 68ch;
+}
+
+/* Hairline "signal" rule used to connect related blocks. */
+@utility signal-rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--primary) 0 72px, var(--border) 72px 100%);
+}
+
+/* Visually hidden but available to assistive tech. */
+@utility sr-only-focusable {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  &:focus,
+  &:focus-visible {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: auto;
+    height: auto;
+    clip: auto;
+    z-index: 100;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* Article typography for rendered Markdown (sanitised on the server). */
+.prose-prixa {
+  color: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  max-width: 70ch;
+}
+.prose-prixa > * + * {
+  margin-top: 1.15em;
+}
+.prose-prixa h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin-top: 2em;
+  font-weight: 750;
+}
+.prose-prixa h3 {
+  font-size: 1.3rem;
+  margin-top: 1.6em;
+  font-weight: 700;
+}
+.prose-prixa a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-prixa ul,
+.prose-prixa ol {
+  padding-left: 1.4em;
+}
+.prose-prixa ul {
+  list-style: disc;
+}
+.prose-prixa ol {
+  list-style: decimal;
+}
+.prose-prixa li + li {
+  margin-top: 0.4em;
+}
+.prose-prixa blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1em;
+  color: var(--text-2);
+}
+.prose-prixa code {
+  background: var(--bg-2);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+.prose-prixa pre {
+  background: var(--bg-2);
+  padding: 1em;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.prose-prixa img {
+  border-radius: var(--radius-md);
+}
+.prose-prixa hr {
+  border-color: var(--border);
+}
+.prose-prixa table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.prose-prixa th,
+.prose-prixa td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

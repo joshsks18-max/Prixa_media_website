@@ -1,0 +1,96 @@
+import "server-only";
+import { z } from "zod";
+import { publicEnv } from "./env";
+
+const bool = z
+  .string()
+  .optional()
+  .transform((v) => v === "true" || v === "1");
+const opt = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() !== "" ? v.trim() : undefined));
+
+const serverSchema = z.object({
+  SUPABASE_SERVICE_ROLE_KEY: opt,
+  ADMIN_EMAIL: opt.pipe(z.string().email().optional()),
+  ANTHROPIC_API_KEY: opt,
+  ANTHROPIC_MODEL: opt,
+  AI_MAX_MESSAGES_PER_SESSION: opt.transform((v) => (v ? Number(v) : 16)).pipe(z.number().int().min(2).max(60)),
+  AI_MAX_OUTPUT_TOKENS: opt.transform((v) => (v ? Number(v) : 600)).pipe(z.number().int().min(100).max(2000)),
+  AI_DAILY_REQUEST_LIMIT: opt.transform((v) => (v ? Number(v) : 200)).pipe(z.number().int().min(1).max(100000)),
+  RESEND_API_KEY: opt,
+  EMAIL_FROM: opt,
+  OWNER_NOTIFICATION_EMAIL: opt.pipe(z.string().email().optional()),
+  WHATSAPP_ACCESS_TOKEN: opt,
+  WHATSAPP_PHONE_NUMBER_ID: opt,
+  WHATSAPP_BUSINESS_ACCOUNT_ID: opt,
+  WHATSAPP_APP_SECRET: opt,
+  WHATSAPP_VERIFY_TOKEN: opt,
+  WHATSAPP_TEMPLATE_NAME: opt,
+  WHATSAPP_TEMPLATE_LANGUAGE: opt.transform((v) => v ?? "en"),
+  WHATSAPP_API_VERSION: opt.transform((v) => v ?? "v23.0"),
+  TURNSTILE_SECRET_KEY: opt,
+  CRON_SECRET: opt.pipe(z.string().min(24).optional()),
+  UNSUBSCRIBE_SECRET: opt.pipe(z.string().min(24).optional()),
+  IP_HASH_SALT: opt,
+  ENABLE_AI_CHATBOT: bool,
+  ENABLE_EMAIL_AUTOMATION: bool,
+  ENABLE_WHATSAPP_AUTOMATION: bool,
+  ENABLE_SCHEDULED_FOLLOWUPS: bool,
+  ENABLE_ANALYTICS: bool,
+  ENABLE_ADVANCED_3D: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
+});
+
+export type ServerEnv = z.infer<typeof serverSchema>;
+
+let cached: ServerEnv | null = null;
+
+/** Validates server env once per process. Throws a readable error at startup when a value is malformed. */
+export function serverEnv(): ServerEnv {
+  if (cached) return cached;
+  const parsed = serverSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw new Error(`Invalid server environment configuration: ${issues}`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+/** Resets the cache (tests only). */
+export function __resetServerEnvForTests() {
+  cached = null;
+}
+
+/**
+ * Effective feature flags: a flag is only on when it is enabled AND every credential it needs exists.
+ * Tests and development never send real messages: NODE_ENV=test forces providers off.
+ */
+export function flags() {
+  const env = serverEnv();
+  const isTest = process.env.NODE_ENV === "test" || process.env.PRIXA_DISABLE_PROVIDERS === "true";
+  const supabase = Boolean(
+    publicEnv.NEXT_PUBLIC_SUPABASE_URL && publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY && env.SUPABASE_SERVICE_ROLE_KEY,
+  );
+  return {
+    supabase,
+    aiChatbot: !isTest && env.ENABLE_AI_CHATBOT && Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL),
+    email: !isTest && env.ENABLE_EMAIL_AUTOMATION && Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
+    whatsapp:
+      !isTest &&
+      env.ENABLE_WHATSAPP_AUTOMATION &&
+      Boolean(env.WHATSAPP_ACCESS_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_TEMPLATE_NAME),
+    scheduledFollowups: env.ENABLE_SCHEDULED_FOLLOWUPS && Boolean(env.CRON_SECRET),
+    analytics:
+      env.ENABLE_ANALYTICS &&
+      Boolean(publicEnv.NEXT_PUBLIC_GA_MEASUREMENT_ID || publicEnv.NEXT_PUBLIC_META_PIXEL_ID),
+    advanced3d: env.ENABLE_ADVANCED_3D,
+    turnstile: Boolean(publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY),
+  };
+}
+
+export type Flags = ReturnType<typeof flags>;
