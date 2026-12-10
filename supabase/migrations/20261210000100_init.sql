@@ -396,7 +396,9 @@ revoke all on public.admin_profiles, public.leads, public.lead_notes, public.lea
   public.follow_up_reminders, public.consent_records, public.communication_jobs, public.communication_logs,
   public.chatbot_sessions, public.site_settings, public.audit_logs, public.rate_limit_events from anon;
 revoke insert, update, delete on public.blog_posts, public.blog_categories from anon;
-revoke all on sequence public.lead_reference_seq from anon, authenticated;
+revoke all on sequence public.lead_reference_seq from anon;
+-- The owner adds manual leads with their own session; the default reference needs the sequence (RLS still gates the insert).
+grant usage on sequence public.lead_reference_seq to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Reference data
