@@ -8,11 +8,6 @@
  */
 import { z } from "zod";
 
-const bool = z
-  .string()
-  .optional()
-  .transform((v) => v === "true" || v === "1");
-
 const optionalString = z
   .string()
   .optional()

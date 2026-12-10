@@ -92,6 +92,7 @@
 /* ---------------------------------------------------------------------------
    Base
    --------------------------------------------------------------------------- */
+@layer base {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -145,6 +146,7 @@ h4 {
 
 p {
   text-wrap: pretty;
+}
 }
 
 /* ---------------------------------------------------------------------------
@@ -339,4 +341,31 @@ p {
   .smil-motion {
     display: none;
   }
+}
+
+/* Scroll reveal (see components/ui/Reveal.tsx) */
+.reveal {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+}
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+.reveal[data-reveal="hidden"][data-dir="left"] {
+  transform: translate3d(-28px, 0, 0);
+}
+.reveal[data-reveal="hidden"][data-dir="right"] {
+  transform: translate3d(28px, 0, 0);
+}
+
+/* Problem -> solution connector draws itself when its row is revealed. */
+.draw-line {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--ease-out) 200ms;
+}
+.reveal[data-reveal="hidden"] .draw-line {
+  stroke-dashoffset: 110;
 }

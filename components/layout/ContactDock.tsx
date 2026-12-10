@@ -60,7 +60,7 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
           href={whatsappHref()}
           external
           label="Chat with Prixa Media on WhatsApp"
-          className="bg-[#1f9d55] text-white hover:bg-[#188647] border-transparent"
+          className="border-transparent bg-[#1f7a4a] text-white hover:bg-[#186a3f]"
           onClick={() => track("whatsapp_click", { location: "dock" })}
         >
           <WhatsAppGlyph size={22} />
@@ -149,7 +149,9 @@ function FloatingLink({
       title={label}
       onClick={onClick}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex size-12 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-[0_10px_30px_-18px_hsl(var(--shadow-color)/0.6)] transition-colors hover:border-primary hover:text-primary ${className}`}
+      className={`inline-flex size-12 items-center justify-center rounded-full border shadow-[0_10px_30px_-18px_hsl(var(--shadow-color)/0.6)] transition-colors ${
+        className || "border-line bg-surface text-ink hover:border-primary hover:text-primary"
+      }`}
     >
       {children}
     </a>

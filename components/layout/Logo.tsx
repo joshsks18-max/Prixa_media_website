@@ -49,7 +49,7 @@ function Wordmark({ inverse }: { inverse: boolean }) {
   return (
     <span
       data-logo-placeholder="true"
-      className={`font-display text-[1.375rem] leading-none tracking-[-0.03em] ${inverse ? "text-white" : "text-ink"}`}
+      className={`whitespace-nowrap font-display text-[1.375rem] leading-none tracking-[-0.03em] ${inverse ? "text-white" : "text-ink"}`}
     >
       <span className="font-extrabold">Prixa</span>
       <span className={`font-medium ${inverse ? "text-white/80" : "text-primary"}`}> Media</span>

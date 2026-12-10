@@ -80,14 +80,15 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <ButtonLink
-            href={consultationCta.href}
-            size="md"
-            className="hidden sm:inline-flex"
-            onClick={() => track("consultation_cta_click", { location: "header" })}
-          >
-            {consultationCta.label}
-          </ButtonLink>
+          <span className="hidden sm:block">
+            <ButtonLink
+              href={consultationCta.href}
+              size="md"
+              onClick={() => track("consultation_cta_click", { location: "header" })}
+            >
+              {consultationCta.label}
+            </ButtonLink>
+          </span>
           <button
             type="button"
             className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink lg:hidden"
