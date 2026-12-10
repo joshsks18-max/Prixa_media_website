@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prixa Media — website and CRM
 
-## Getting Started
+Website, private CRM and blog for **Prixa Media** ("We Decode. You Grow."), Chennai, Tamil Nadu.
 
-First, run the development server:
+- Public site: home, services (4 services, 40 offerings), about, enquiry form, Insights blog, legal pages, custom 404.
+- Private CRM at `/admin`: lead dashboard, lead list and detail, notes, reminders, pipeline board, CSV export, blog editor, automation settings, audit log.
+- Optional integrations, all **off by default**: Prixa AI chatbot (Anthropic), email (Resend), WhatsApp (Meta Cloud API), GA4 and Meta Pixel (consent only), Cloudflare Turnstile.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local    # fill in what you have; everything optional is off
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Supabase settings the public site works fully, and the enquiry form says online enquiries are unavailable and offers WhatsApp and phone instead. It never pretends to save a lead.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests (Vitest), no network |
+| `npm run test:db` | Migrations and row-level-security tests on a throwaway local Postgres |
+| `npm run test:e2e` | Browser tests (Playwright); see `docs/TESTING.md` |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/(site)/        public pages
+app/admin/         CRM (login + pages behind Supabase Auth)
+app/api/           enquiry, chat, cron worker, unsubscribe, WhatsApp webhook, CSV export
+components/        UI, layout, sections, 3D hero, forms, chatbot, admin
+config/            all site copy: brand, navigation, services, FAQ, content, legal
+lib/               env + flags, validation, Supabase clients, auth, messaging, blog, CRM, security
+supabase/migrations  database schema, RLS, functions, blog drafts, storage bucket
+scripts/           DB test runner, local Supabase-compatible stack for E2E
+tests/unit, tests/e2e
+docs/              plan, architecture, progress, deployment, testing, integrations, owner guide, costs, limitations
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [Owner guide](docs/OWNER_GUIDE.md): using the CRM and blog day to day
+- [Deployment](docs/DEPLOYMENT.md): hosting, Supabase setup, admin user, scheduled jobs
+- [Integrations](docs/INTEGRATIONS.md): turning on email, WhatsApp, chatbot, analytics, Turnstile
+- [Costs and monitoring](docs/COSTS.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Architecture](docs/ARCHITECTURE.md), [Testing](docs/TESTING.md), [Progress](docs/PROGRESS.md), [Plan](docs/PROJECT_PLAN.md)
 
-## Deploy on Vercel
+## Ground rules
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `CLAUDE.md`. In short: no invented testimonials, numbers or guarantees, no public prices, no paid service is switched on without the owner's approval, and no secret ever goes in a `NEXT_PUBLIC_` variable or in Git.

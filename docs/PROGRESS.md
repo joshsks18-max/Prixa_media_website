@@ -1,0 +1,41 @@
+# Progress
+
+Branch `build/website`. Last updated 2026-12-10.
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Foundation: tokens, fonts, theme switcher, config, layout shell, UI primitives | Done |
+| 2 | Header, mobile drawer, footer, homepage, 3D hero with static and reduced-motion fallbacks, contact dock | Done |
+| 3 | Services overview, 4 service pages (40 offerings), About, Enquiry, Thank-you, Insights list and article pages, legal drafts, 404 | Done |
+| 4 | Supabase migrations and RLS, Supabase clients, owner auth, enquiry API (validation, rate limits, idempotency, honeypot, Turnstile) | Done |
+| 5 | CRM: dashboard, leads list and detail, notes, reminders, contact log, archive/delete, pipeline board, CSV export, manual lead entry; blog CMS; settings and audit log | Done |
+| 6 | Outbox worker, Resend email, WhatsApp Cloud API and webhook, follow-ups and unsubscribe, owner reminders, Prixa AI chatbot and non-AI guide | Done, all off by default, tested with mocks only |
+| 7 | Metadata, sitemap, robots, manifest, Open Graph image, JSON-LD, consent-aware analytics, security headers | Done |
+| 8 | Tests and documentation | Done |
+
+## Latest checks (2026-12-10)
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Pass |
+| `npm run lint` | Pass, no warnings |
+| `npm test` | 53 of 53 pass |
+| `npm run test:db` | All database tests pass |
+| `npm run build` | Pass |
+| `npm run test:e2e` (local stack) | 38 of 38 pass (public pages on desktop and mobile, full CRM and blog flow) |
+
+## Bugs found by testing and fixed
+
+- The lead page's Status field had no accessible name because a card heading reused its id.
+- The login rate limit counted successful sign-ins; it now counts failures only.
+- The reminder form overflowed its card on narrow screens.
+- The blog editor page had no h1.
+
+## Next
+
+1. Owner chooses the host (Netlify Free or Vercel Pro) and creates the Supabase project; then follow `DEPLOYMENT.md`.
+2. Official logo and social links.
+3. Legal review of the privacy policy and terms.
+4. Activate integrations one at a time with approval (`INTEGRATIONS.md`).
+
+See `KNOWN_LIMITATIONS.md` for what is not yet verified.
