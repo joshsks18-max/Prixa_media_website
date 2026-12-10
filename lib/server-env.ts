@@ -17,7 +17,7 @@ const serverSchema = z.object({
   ANTHROPIC_API_KEY: opt,
   ANTHROPIC_MODEL: opt,
   AI_MAX_MESSAGES_PER_SESSION: opt.transform((v) => (v ? Number(v) : 16)).pipe(z.number().int().min(2).max(60)),
-  AI_MAX_OUTPUT_TOKENS: opt.transform((v) => (v ? Number(v) : 600)).pipe(z.number().int().min(100).max(2000)),
+  AI_MAX_OUTPUT_TOKENS: opt.transform((v) => (v ? Number(v) : 1500)).pipe(z.number().int().min(300).max(4000)),
   AI_DAILY_REQUEST_LIMIT: opt.transform((v) => (v ? Number(v) : 200)).pipe(z.number().int().min(1).max(100000)),
   RESEND_API_KEY: opt,
   EMAIL_FROM: opt,
