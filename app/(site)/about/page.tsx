@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { HeroPoster } from "@/components/three/HeroPoster";
 
 export const metadata: Metadata = {
-  title: "About Prixa Media",
+  title: "About Us",
   description:
     "Prixa Media is a founder-led business growth agency in Chennai combining personal branding, digital marketing, web development and intelligent automation for businesses across Tamil Nadu.",
   alternates: { canonical: "/about" },

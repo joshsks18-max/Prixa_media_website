@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { trackOnce } from "@/lib/analytics/events";
 
 /**
@@ -21,4 +21,24 @@ export function ThankYouTracker() {
     return () => window.clearTimeout(t);
   }, []);
   return null;
+}
+
+function readRef(): string | null {
+  try {
+    return sessionStorage.getItem("prixa-last-enquiry");
+  } catch {
+    return null;
+  }
+}
+const noop = () => () => {};
+
+/** Shows the enquiry reference saved by this browser after a confirmed submission. */
+export function ThankYouReference() {
+  const ref = useSyncExternalStore(noop, readRef, () => null);
+  if (!ref) return null;
+  return (
+    <p className="mt-4 text-ink-2">
+      Your reference: <strong className="font-semibold text-ink">{ref}</strong>
+    </p>
+  );
 }

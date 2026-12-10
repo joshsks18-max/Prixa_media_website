@@ -7,7 +7,18 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { flags } from "@/lib/server-env";
 import { clientIp, hashIdentifier } from "@/lib/security/request";
-import { dbRateLimit, memoryRateLimit } from "@/lib/security/rate-limit";
+import { dbRateLimit } from "@/lib/security/rate-limit";
+
+const failures = new Map<string, number[]>();
+function tooManyFailures(key: string, max = 8, windowMs = 15 * 60_000) {
+  const now = Date.now();
+  const list = (failures.get(key) ?? []).filter((t) => now - t < windowMs);
+  failures.set(key, list);
+  return list.length >= max;
+}
+function recordFailure(key: string) {
+  failures.set(key, [...(failures.get(key) ?? []), Date.now()]);
+}
 
 export type SignInState = { error?: string } | undefined;
 
@@ -23,12 +34,22 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
   const ipHash = hashIdentifier(clientIp(await headers()));
   const emailHash = hashIdentifier(parsed.data.email.toLowerCase());
   const generic = "Too many attempts. Wait 15 minutes and try again.";
-  if (!memoryRateLimit(`login:${ipHash}`, 8, 15 * 60_000) || !memoryRateLimit(`login-email:${emailHash}`, 8, 15 * 60_000)) return { error: generic };
+  // Only failed attempts count towards the limits.
+  if (tooManyFailures(`login:${ipHash}`) || tooManyFailures(`login-email:${emailHash}`)) return { error: generic };
   const svc = flags().supabase ? supabaseAdmin() : null;
-  if (svc && !(await dbRateLimit(svc, "login", emailHash, 900, 10))) return { error: generic };
+  if (svc) {
+    const since = new Date(Date.now() - 15 * 60_000).toISOString();
+    const { count } = await svc.from("rate_limit_events").select("id", { count: "exact", head: true }).eq("bucket", "login_fail").eq("key_hash", emailHash).gt("created_at", since);
+    if ((count ?? 0) >= 10) return { error: generic };
+  }
 
   const { data, error } = await supabase.auth.signInWithPassword({ email: parsed.data.email, password: parsed.data.password });
-  if (error || !data.user) return { error: "That email and password do not match." };
+  if (error || !data.user) {
+    recordFailure(`login:${ipHash}`);
+    recordFailure(`login-email:${emailHash}`);
+    if (svc) await dbRateLimit(svc, "login_fail", emailHash, 900, 1000);
+    return { error: "That email and password do not match." };
+  }
 
   const { data: profile } = await supabase.from("admin_profiles").select("id").eq("id", data.user.id).maybeSingle();
   if (!profile) {

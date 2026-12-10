@@ -18,10 +18,10 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function Card({ title, children, actions, id }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; id?: string }) {
   return (
-    <section aria-labelledby={title && id ? id : undefined} className="rounded-[var(--radius-md)] border border-line bg-surface">
+    <section aria-labelledby={title && id ? `${id}-heading` : undefined} className="rounded-[var(--radius-md)] border border-line bg-surface">
       {title ? (
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <h2 id={id} className="font-display text-base font-bold">
+          <h2 id={id ? `${id}-heading` : undefined} className="font-display text-base font-bold">
             {title}
           </h2>
           {actions}

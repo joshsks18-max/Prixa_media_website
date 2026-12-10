@@ -47,6 +47,7 @@ async function Editor({ params }: { params: PageProps<"/admin/blog/[id]">["param
           <Icon name="arrow-left" size={16} /> All articles
         </Link>
       </p>
+      <h1 className="sr-only">Edit article: {post.title}</h1>
       <PostEditor post={editable} categories={categories ?? []} />
     </>
   );

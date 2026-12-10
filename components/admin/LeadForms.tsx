@@ -77,7 +77,7 @@ export function NoteForm({ id }: { id: string }) {
 export function ReminderForm({ id }: { id: string }) {
   const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(addReminder, undefined);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end">
+    <form action={action} className="grid gap-3">
       <input type="hidden" name="id" value={id} />
       <div>
         <label htmlFor="due_at" className={labelCls}>
@@ -91,10 +91,10 @@ export function ReminderForm({ id }: { id: string }) {
         </label>
         <input id="reminder-note" name="note" maxLength={1000} placeholder="e.g. Send proposal" className={`${inputCls} h-10`} />
       </div>
-      <Button type="submit" size="sm" variant="secondary" loading={pending}>
-        Add reminder
-      </Button>
-      <div className="sm:col-span-3">
+      <div className="flex items-center gap-3">
+        <Button type="submit" size="sm" variant="secondary" loading={pending}>
+          Add reminder
+        </Button>
         <FormMessage state={state} />
       </div>
     </form>
