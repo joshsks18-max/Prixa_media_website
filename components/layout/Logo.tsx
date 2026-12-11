@@ -14,7 +14,7 @@ export function Logo({ className = "", inverse = false }: { className?: string; 
   return (
     <Link
       href="/"
-      className={`inline-flex items-center rounded-md ${className}`}
+      className={`inline-flex min-h-11 items-center rounded-md ${className}`}
       aria-label={`${brand.name} — home`}
     >
       {official ? (

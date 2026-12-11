@@ -18,7 +18,7 @@ export function Breadcrumbs({ items }: { items: { name: string; path: string }[]
                   </span>
                 ) : (
                   <>
-                    <Link href={it.path} className="hover:text-primary">
+                    <Link href={it.path} className="inline-flex min-h-8 items-center hover:text-primary">
                       {it.name}
                     </Link>
                     <Icon name="chevron-right" size={14} />

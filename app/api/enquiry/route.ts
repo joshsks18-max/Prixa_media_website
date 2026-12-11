@@ -6,9 +6,14 @@ import { clientIp, hashIdentifier, isSameOrigin } from "@/lib/security/request";
 import { dbRateLimit, memoryRateLimit } from "@/lib/security/rate-limit";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { processDueJobs } from "@/lib/comm/worker";
+import { readBodyCapped } from "@/lib/security/body";
+import { MAX_BODY_BYTES } from "@/lib/enquiry/handle";
 
 export async function POST(request: Request) {
-  const raw = await request.text();
+  const raw = await readBodyCapped(request, MAX_BODY_BYTES);
+  if (raw === null) {
+    return Response.json({ error: "Your message is too long. Please shorten it and try again." }, { status: 413, headers: { "Cache-Control": "no-store" } });
+  }
   const ip = clientIp(request.headers);
   const ipHash = hashIdentifier(ip);
   const f = flags();

@@ -169,8 +169,8 @@ export function AiChat({ onFallback }: { onFallback?: () => void }) {
                   e.currentTarget.form?.requestSubmit();
                 }
               }}
-              placeholder="Describe your business or challenge…"
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-[var(--radius-sm)] border border-line bg-bg px-3 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-2/70 focus:border-primary focus:outline-none"
+              placeholder="Type your message…"
+              className="max-h-32 min-h-11 flex-1 resize-none rounded-[var(--radius-sm)] border border-line bg-bg px-3 py-2.5 text-base text-ink placeholder:text-ink-2/70 focus:border-primary focus:outline-none"
             />
             <button
               type="submit"

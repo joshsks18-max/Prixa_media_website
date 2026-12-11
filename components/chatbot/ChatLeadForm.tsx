@@ -130,7 +130,7 @@ export function ChatLeadForm({
                 autoComplete={ac}
                 aria-invalid={errors[name] ? true : undefined}
                 aria-describedby={errors[name] ? `chat-${name}-err` : undefined}
-                className="mt-1 h-10 w-full rounded-[var(--radius-xs)] border border-line bg-bg px-3 text-ink focus:border-primary focus:outline-none aria-[invalid=true]:border-danger"
+                className="mt-1 h-11 w-full rounded-[var(--radius-xs)] border border-line bg-bg px-3 text-base text-ink focus:border-primary focus:outline-none aria-[invalid=true]:border-danger"
               />
               {errors[name] && (
                 <p id={`chat-${name}-err`} className="mt-1 flex items-center gap-1 text-danger">

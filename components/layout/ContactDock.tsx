@@ -28,6 +28,7 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
   const pathname = usePathname() || "/";
   const [chatOpen, setChatOpen] = useState(false);
   const [showBar, setShowBar] = useState(false);
+  const typing = useTypingInField();
   const hideCta =
     pathname.startsWith("/enquiry") || pathname.startsWith("/thank-you");
   useHostBadgeOffset();
@@ -98,11 +99,11 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
       {/* Mobile sticky bar */}
       <div
         className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 px-3 pt-2.5 backdrop-blur-md transition-transform duration-300 lg:hidden ${
-          showBar || hideCta ? "translate-y-0" : "translate-y-full"
+          (showBar || hideCta) && !typing ? "translate-y-0" : "translate-y-full"
         }`}
         style={{ paddingBottom:
             "calc(max(10px, env(safe-area-inset-bottom)) + var(--dock-offset, 0px))" }}
-        inert={!(showBar || hideCta) || undefined}
+        inert={!(showBar || hideCta) || typing || undefined}
       >
         <div className="mx-auto flex max-w-xl items-center gap-2">
           {!hideCta && (
@@ -113,7 +114,11 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
               }
               className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary"
             >
-              <span className="truncate">{consultationCta.label}</span>
+              <span className="truncate">
+                <span className="min-[360px]:hidden">{consultationCta.tinyLabel}</span>
+                <span className="hidden min-[360px]:inline min-[420px]:hidden">{consultationCta.shortLabel}</span>
+                <span className="hidden min-[420px]:inline">{consultationCta.label}</span>
+              </span>
             </Link>
           )}
           <div
@@ -213,6 +218,28 @@ function BarIcon({
       {children}
     </a>
   );
+}
+
+/**
+ * True while a text field has focus on a touch screen. The mobile bar then slides
+ * away so it doesn't sit on top of the keyboard and cover the field being typed in.
+ */
+function useTypingInField() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (el.matches("textarea, select, [contenteditable=true]") || (el.matches("input") && !/^(checkbox|radio|button|submit|reset|range|color|file)$/.test((el as HTMLInputElement).type)));
+    const onIn = (e: FocusEvent) => setTyping(isField(e.target));
+    const onOut = () => setTyping(false);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+  return typing;
 }
 
 /** Height that clears a host badge pinned to the bottom-right corner (the badge is about 56px tall with its margin). */

@@ -27,6 +27,22 @@ function hasWebGL() {
   }
 }
 
+type NavInfo = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
+
+/**
+ * Devices where the 3D scene isn't worth it: data saver on, a very slow connection, or very little memory
+ * or CPU. They keep the static poster, which looks the same at rest and costs nothing to run.
+ */
+function shouldSkip3d() {
+  const nav = navigator as NavInfo;
+  return (
+    Boolean(nav.connection?.saveData) ||
+    /(^|-)2g$/.test(nav.connection?.effectiveType ?? "") ||
+    (nav.deviceMemory ?? 8) <= 2 ||
+    (nav.hardwareConcurrency ?? 8) <= 2
+  );
+}
+
 function detectLowPower() {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
   return (
@@ -62,7 +78,7 @@ export function HeroVisual({ enable3d }: { enable3d: boolean }) {
 
   // Decide whether to load 3D, after the page is idle so the headline and LCP are never delayed.
   useEffect(() => {
-    if (!enable3d || !hasWebGL()) return;
+    if (!enable3d || shouldSkip3d() || !hasWebGL()) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = () => {
       setEnv({ lowPower: detectLowPower(), reducedMotion });
@@ -125,6 +141,10 @@ export function HeroVisual({ enable3d }: { enable3d: boolean }) {
                 reducedMotion={env.reducedMotion}
                 running={visible && tabVisible}
                 onReady={() => setReady(true)}
+                onContextLost={() => {
+                  setReady(false);
+                  setMode("poster");
+                }}
               />
             </SceneBoundary>
           </div>
