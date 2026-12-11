@@ -95,6 +95,9 @@ export const enquiryPage = {
   headline: "Tell us about your business.",
   body: "Every great solution starts with understanding the problem. Share your requirements, and we'll get in touch to discuss the right approach for your business.",
   submit: "Request My Free Consultation",
+  servicesHint: "Choose all that apply, or pick one of the last two options on its own.",
+  sentHeadline: "Thank you. Your enquiry has been sent.",
+  sentAgain: "The form has been cleared, so you can send another enquiry whenever you like.",
 };
 
 export const thankYou = {

@@ -74,3 +74,21 @@ test("admin requires sign-in", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/login|\/admin\/leads/);
   await expect(page.getByText(/Sign in|not connected/i).first()).toBeVisible();
 });
+
+test("the last two service options are chosen on their own", async ({ page }) => {
+  await page.goto("/enquiry");
+  const box = (name: string) => page.getByRole("checkbox", { name, exact: true });
+  await box("Personal Branding").check();
+  await box("Digital Marketing").check();
+  await box("Web Development").check();
+  await box("Business Automation").check();
+  await box("Not Sure Yet").check();
+  for (const name of ["Personal Branding", "Digital Marketing", "Web Development", "Business Automation"]) {
+    await expect(box(name)).not.toBeChecked();
+    await expect(box(name)).toBeDisabled();
+  }
+  await box("Complete Business Growth Solution").check();
+  await expect(box("Not Sure Yet")).not.toBeChecked();
+  await box("Complete Business Growth Solution").uncheck();
+  await expect(box("Web Development")).toBeEnabled();
+});

@@ -14,8 +14,8 @@ Vitest, Node environment, `tests/unit/`. Covers enquiry validation and phone nor
 
 Playwright, `tests/e2e/`. Runs against `next start` on port 3100 (build first).
 
-- `public.spec.ts` (desktop and mobile): every public page has one h1 and no sideways scroll, custom 404, every consultation CTA goes to `/enquiry`, no prices or guarantees, form errors and focus, dark mode persists, `/admin` requires sign-in.
-- `crm.spec.ts` (desktop, needs a database): enquiry through the form to a thank-you page with the reference, wrong password refused, search, lead status, notes and contact log, pipeline move, CSV export, writing and publishing a post that then appears on Insights with no scripts.
+- `public.spec.ts` (desktop and mobile): every public page has one h1 and no sideways scroll, custom 404, every consultation CTA goes to `/enquiry`, no prices or guarantees, form errors and focus, the exclusive service options, dark mode persists, `/admin` requires sign-in.
+- `crm.spec.ts` (desktop, needs a database): enquiry through the form with the reference shown in place, the form cleared and a second enquiry sent, wrong password refused, search, lead status, notes and contact log, pipeline move, CSV export, writing and publishing a post that then appears on Insights with no scripts.
 
 ### Local Supabase-compatible stack
 

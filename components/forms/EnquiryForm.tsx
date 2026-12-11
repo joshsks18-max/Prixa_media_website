@@ -1,16 +1,16 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { enquiryServiceOptions, services } from "@/config/services";
+import { enquiryServiceOptions, isExclusiveEnquiryOption, services } from "@/config/services";
 import { brand, whatsappHref } from "@/config/brand";
-import { consentWording, enquiryFieldsSchema, fieldErrors } from "@/lib/validation/enquiry";
+import { consentWording, enquiryFieldsSchema, fieldErrors, toggleService } from "@/lib/validation/enquiry";
 import { postEnquiry, readAttribution, rememberSubmission } from "@/lib/enquiry/client";
-import { track } from "@/lib/analytics/events";
+import { track, trackOnce } from "@/lib/analytics/events";
 import { Button } from "@/components/ui/Button";
 import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
 import { Turnstile } from "./Turnstile";
-import { enquiryPage } from "@/config/content";
+import { enquiryPage, thankYou } from "@/config/content";
 
 type Values = {
   fullName: string;
@@ -42,30 +42,38 @@ function initialServices(param: string | null): string[] {
   return match ? [match.formLabel] : [];
 }
 
-export function EnquiryForm() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const [values, setValues] = useState<Values>(() => ({
+function blankValues(services: string[] = []): Values {
+  return {
     fullName: "",
     businessName: "",
     phone: "",
     email: "",
-    services: initialServices(params.get("service")),
+    services,
     challenges: "",
     consentContact: false,
     consentMarketingEmail: false,
     consentWhatsapp: false,
-  }));
+  };
+}
+
+export function EnquiryForm() {
+  const params = useSearchParams();
+  const [values, setValues] = useState<Values>(() => blankValues(initialServices(params.get("service"))));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState<{ message: string; status: number } | null>(null);
+  const [sentRef, setSentRef] = useState<string | null>(null);
   const [token, setToken] = useState<string | undefined>();
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const [renderedAt] = useState(() => Date.now());
+  // A fresh key and start time per enquiry, so a second enquiry is not mistaken for a retry of the first.
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [renderedAt, setRenderedAt] = useState(() => Date.now());
+  // Bumped after each successful submit to remount the Turnstile widget (its tokens are single use).
+  const [round, setRound] = useState(0);
   const started = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
+  const exclusiveChosen = values.services.some(isExclusiveEnquiryOption);
 
   function validate(v: Values) {
     const r = enquiryFieldsSchema.safeParse(v);
@@ -115,6 +123,7 @@ export function EnquiryForm() {
     }
     setStatus("submitting");
     setSubmitError(null);
+    setSentRef(null);
     const res = await postEnquiry({
       ...values,
       idempotencyKey,
@@ -126,7 +135,23 @@ export function EnquiryForm() {
     });
     if (res.ok) {
       rememberSubmission(res.reference);
-      router.replace(`/thank-you?ref=${encodeURIComponent(res.reference)}`);
+      trackOnce(`lead:${res.reference}`, "enquiry_submitted", { lead_ref: "website" });
+      // Clear the form in place so the same visitor can send another enquiry straight away.
+      setValues(blankValues());
+      setErrors({});
+      setTouched({});
+      setStatus("idle");
+      setToken(undefined);
+      setIdempotencyKey(crypto.randomUUID());
+      setRenderedAt(Date.now());
+      setRound((r) => r + 1);
+      if (honeypot.current) honeypot.current.value = "";
+      started.current = false;
+      setSentRef(res.reference);
+      window.requestAnimationFrame(() => {
+        summaryRef.current?.focus();
+        summaryRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
       return;
     }
     setStatus("error");
@@ -154,6 +179,19 @@ export function EnquiryForm() {
       </p>
 
       <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
+        {sentRef && (
+          <div role="status" className="rounded-[var(--radius-sm)] border border-primary/50 bg-accent-bg p-4">
+            <p className="flex items-center gap-2 font-semibold text-ink">
+              <Icon name="check" size={18} className="text-primary" /> {enquiryPage.sentHeadline}
+            </p>
+            <p className="mt-1.5 text-sm text-ink">{thankYou.body}</p>
+            <p className="mt-2 text-sm text-ink">
+              Your reference: <strong className="font-semibold">{sentRef}</strong>. We&apos;ll respond {brand.responseCommitment} during
+              business hours ({brand.hours.label}).
+            </p>
+            <p className="mt-2 text-sm text-ink-2">{enquiryPage.sentAgain}</p>
+          </div>
+        )}
         {status === "error" && errorList.length > 0 && (
           <div className="rounded-[var(--radius-sm)] border border-danger/50 bg-danger/5 p-4">
             <p className="flex items-center gap-2 font-semibold text-danger">
@@ -259,16 +297,21 @@ export function EnquiryForm() {
           Services interested in <span aria-hidden="true" className="text-danger">*</span>
         </legend>
         <p id="services-hint" className="mt-1 text-sm text-ink-2">
-          Choose all that apply.
+          {enquiryPage.servicesHint}
         </p>
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {enquiryServiceOptions.map((opt, i) => {
             const checked = values.services.includes(opt);
+            const locked = exclusiveChosen && !isExclusiveEnquiryOption(opt);
             return (
               <label
                 key={opt}
-                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] border px-4 py-3 transition-colors ${
-                  checked ? "border-primary bg-accent-bg" : "border-line-strong hover:border-primary"
+                className={`flex min-h-12 items-center gap-3 rounded-[var(--radius-sm)] border px-4 py-3 transition-colors ${
+                  checked
+                    ? "cursor-pointer border-primary bg-accent-bg"
+                    : locked
+                      ? "cursor-not-allowed border-line opacity-55"
+                      : "cursor-pointer border-line-strong hover:border-primary"
                 }`}
               >
                 <input
@@ -277,9 +320,8 @@ export function EnquiryForm() {
                   name="services"
                   value={opt}
                   checked={checked}
-                  onChange={(e) =>
-                    update("services", e.target.checked ? [...values.services, opt] : values.services.filter((s) => s !== opt))
-                  }
+                  disabled={locked}
+                  onChange={(e) => update("services", toggleService(values.services, opt, e.target.checked))}
                   onBlur={() => blur("services")}
                   className="size-[18px] shrink-0 accent-[var(--primary)]"
                 />
@@ -357,7 +399,7 @@ export function EnquiryForm() {
         </label>
       </fieldset>
 
-      <Turnstile onToken={setToken} />
+      <Turnstile key={round} onToken={setToken} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button type="submit" size="lg" loading={status === "submitting"} icon="arrow-right" className="w-full sm:w-auto">

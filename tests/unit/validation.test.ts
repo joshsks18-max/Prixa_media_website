@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enquiryFieldsSchema, enquiryRequestSchema, fieldErrors } from "@/lib/validation/enquiry";
+import { enquiryFieldsSchema, enquiryRequestSchema, fieldErrors, toggleService } from "@/lib/validation/enquiry";
 import { normalizePhone } from "@/lib/validation/phone";
 
 const valid = {
@@ -44,8 +44,21 @@ describe("enquiry schema", () => {
     expect(enquiryFieldsSchema.safeParse({ ...valid, services: [] }).success).toBe(false);
     expect(enquiryFieldsSchema.safeParse({ ...valid, services: ["Free iPhone"] }).success).toBe(false);
   });
-  it("accepts the two extra options", () => {
-    expect(enquiryFieldsSchema.safeParse({ ...valid, services: ["Complete Business Growth Solution", "Not Sure Yet"] }).success).toBe(true);
+  it("accepts several individual services together", () => {
+    expect(
+      enquiryFieldsSchema.safeParse({ ...valid, services: ["Personal Branding", "Digital Marketing", "Web Development", "Business Automation"] }).success,
+    ).toBe(true);
+  });
+  it("accepts each exclusive option on its own", () => {
+    expect(enquiryFieldsSchema.safeParse({ ...valid, services: ["Complete Business Growth Solution"] }).success).toBe(true);
+    expect(enquiryFieldsSchema.safeParse({ ...valid, services: ["Not Sure Yet"] }).success).toBe(true);
+  });
+  it("rejects an exclusive option combined with anything else", () => {
+    const both = enquiryFieldsSchema.safeParse({ ...valid, services: ["Complete Business Growth Solution", "Not Sure Yet"] });
+    expect(both.success).toBe(false);
+    if (!both.success) expect(fieldErrors(both.error).services).toMatch(/on their own/);
+    expect(enquiryFieldsSchema.safeParse({ ...valid, services: ["Digital Marketing", "Not Sure Yet"] }).success).toBe(false);
+    expect(enquiryFieldsSchema.safeParse({ ...valid, services: ["Web Development", "Complete Business Growth Solution"] }).success).toBe(false);
   });
   it("rejects angle brackets in names, bad emails and over-long challenge text", () => {
     expect(enquiryFieldsSchema.safeParse({ ...valid, fullName: "<script>" }).success).toBe(false);
@@ -61,5 +74,29 @@ describe("enquiry schema", () => {
     expect(enquiryRequestSchema.safeParse(base).success).toBe(true);
     expect(enquiryRequestSchema.safeParse({ ...base, website: "http://spam" }).success).toBe(false);
     expect(enquiryRequestSchema.safeParse({ ...base, idempotencyKey: "abc" }).success).toBe(false);
+  });
+});
+
+describe("toggleService", () => {
+  const growth = "Complete Business Growth Solution";
+  const notSure = "Not Sure Yet";
+  it("lets the four individual services be combined", () => {
+    let s: string[] = [];
+    s = toggleService(s, "Personal Branding", true);
+    s = toggleService(s, "Digital Marketing", true);
+    s = toggleService(s, "Web Development", true);
+    s = toggleService(s, "Business Automation", true);
+    expect(s).toEqual(["Personal Branding", "Digital Marketing", "Web Development", "Business Automation"]);
+    expect(toggleService(s, "Web Development", false)).toEqual(["Personal Branding", "Digital Marketing", "Business Automation"]);
+  });
+  it("an exclusive option clears everything else", () => {
+    expect(toggleService(["Personal Branding", "Digital Marketing"], growth, true)).toEqual([growth]);
+    expect(toggleService([growth], notSure, true)).toEqual([notSure]);
+  });
+  it("unticking the exclusive option leaves nothing selected", () => {
+    expect(toggleService([notSure], notSure, false)).toEqual([]);
+  });
+  it("an individual service replaces an exclusive option", () => {
+    expect(toggleService([notSure], "Web Development", true)).toEqual(["Web Development"]);
   });
 });

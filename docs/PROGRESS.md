@@ -36,6 +36,10 @@ Branch `build/website`. Last updated 2026-12-10.
 - Live on Netlify Free at https://prixamedia.netlify.app (builds `main`).
 - Supabase project `prixa-media` (Mumbai, free) with all migrations applied; owner account set as CRM admin.
 
+## After launch
+
+- 2026-12-11: The enquiry form now stays on the page after a successful submit, shows the reference and clears itself so the same visitor can send another enquiry. "Complete Business Growth Solution" and "Not Sure Yet" are chosen on their own: picking one clears and locks the four services, and the API rejects any other combination.
+
 ## Next
 
 1. Connect the `prixamedia.digital` domain in Netlify and set `NEXT_PUBLIC_SITE_URL`.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { enquiryServiceOptions } from "@/config/services";
+import { enquiryServiceOptions, isExclusiveEnquiryOption } from "@/config/services";
 import { normalizePhone } from "./phone";
 
 export const ENQUIRY_SOURCES = ["website_form", "chatbot"] as const;
@@ -31,6 +31,16 @@ export const utmSchema = z
   .partial()
   .default({});
 
+/**
+ * Tick or untick one "Services interested in" option. The individual services can be combined;
+ * an exclusive option ("Complete Business Growth Solution", "Not Sure Yet") replaces everything else.
+ */
+export function toggleService(current: string[], opt: string, checked: boolean): string[] {
+  if (!checked) return current.filter((s) => s !== opt);
+  if (isExclusiveEnquiryOption(opt)) return [opt];
+  return [...current.filter((s) => !isExclusiveEnquiryOption(s) && s !== opt), opt];
+}
+
 /** Fields the visitor fills in. Shared by the browser form and the API. */
 export const enquiryFieldsSchema = z.object({
   fullName: trimmed(2, 100, "full name").regex(SAFE_TEXT, "Remove special characters such as < or >."),
@@ -55,7 +65,11 @@ export const enquiryFieldsSchema = z.object({
   services: z
     .array(z.enum(enquiryServiceOptions), { error: "Choose at least one option." })
     .min(1, "Choose at least one option, or pick “Not Sure Yet”.")
-    .max(enquiryServiceOptions.length),
+    .max(enquiryServiceOptions.length)
+    .refine(
+      (list) => !list.some(isExclusiveEnquiryOption) || list.length === 1,
+      "“Complete Business Growth Solution” and “Not Sure Yet” can only be chosen on their own.",
+    ),
   challenges: trimmed(10, 2000, "business challenges").refine(
     (v) => v.length >= 10,
     "Tell us a little more (at least 10 characters).",

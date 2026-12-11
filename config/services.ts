@@ -610,6 +610,14 @@ export const enquiryServiceOptions = [
   "Not Sure Yet",
 ] as const;
 
+/**
+ * Options that must be chosen on their own. Picking one clears and locks the individual services,
+ * and only one of these can be picked at a time. The browser form and the API both enforce this.
+ */
+export const enquiryExclusiveOptions: readonly string[] = ["Complete Business Growth Solution", "Not Sure Yet"];
+
+export const isExclusiveEnquiryOption = (opt: string) => enquiryExclusiveOptions.includes(opt);
+
 export const onboardingSteps = [
   {
     title: "Free discovery call",

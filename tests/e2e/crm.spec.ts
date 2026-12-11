@@ -24,8 +24,29 @@ test("a visitor submits the enquiry form and sees their reference", async ({ pag
   await page.locator("#challenges").fill("We get walk-in customers but very few online enquiries.");
   await page.locator("#consentContact").check();
   await page.getByRole("button", { name: "Request My Free Consultation" }).click();
-  await expect(page).toHaveURL(/\/thank-you\?ref=PM-\d+/);
+  // The form stays on the page, shows the reference and clears itself for another enquiry.
+  await expect(page.getByText("Thank you. Your enquiry has been sent.")).toBeVisible();
   await expect(page.getByText(/PM-\d+/).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/enquiry/);
+  await expect(page.locator("#fullName")).toHaveValue("");
+  await expect(page.locator("#email")).toHaveValue("");
+  await expect(page.locator("#challenges")).toHaveValue("");
+  await expect(page.locator("#consentContact")).not.toBeChecked();
+  const firstRef = (await page.getByText(/PM-\d+/).first().textContent())?.match(/PM-\d+/)?.[0];
+
+  // The same visitor sends a second enquiry right away and gets a new reference.
+  await page.waitForTimeout(2600);
+  await page.locator("#fullName").fill("Arun Second Visitor");
+  await page.locator("#phone").fill("98400 12345");
+  await page.locator("#email").fill("arun-second@example.com");
+  await page.getByText("Not Sure Yet", { exact: true }).click();
+  await page.locator("#challenges").fill("Second enquiry: we also want to look at our website.");
+  await page.locator("#consentContact").check();
+  await page.getByRole("button", { name: "Request My Free Consultation" }).click();
+  await expect(page.locator("#fullName")).toHaveValue("");
+  const secondRef = (await page.getByText(/PM-\d+/).first().textContent())?.match(/PM-\d+/)?.[0];
+  expect(secondRef).toBeTruthy();
+  expect(secondRef).not.toBe(firstRef);
 });
 
 test("wrong password is rejected", async ({ page }) => {
