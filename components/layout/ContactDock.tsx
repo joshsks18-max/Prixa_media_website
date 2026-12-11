@@ -9,9 +9,12 @@ import { consultationCta } from "@/config/navigation";
 import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics/events";
 
-const ChatWidget = dynamic(() => import("@/components/chatbot/ChatWidget").then((m) => m.ChatWidget), {
-  ssr: false,
-});
+const ChatWidget = dynamic(
+  () => import("@/components/chatbot/ChatWidget").then((m) => m.ChatWidget),
+  {
+    ssr: false,
+  },
+);
 
 /**
  * Global contact features in one component so nothing overlaps:
@@ -23,7 +26,8 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
   const pathname = usePathname() || "/";
   const [chatOpen, setChatOpen] = useState(false);
   const [showBar, setShowBar] = useState(false);
-  const hideCta = pathname.startsWith("/enquiry") || pathname.startsWith("/thank-you");
+  const hideCta =
+    pathname.startsWith("/enquiry") || pathname.startsWith("/thank-you");
 
   useEffect(() => {
     const onScroll = () => setShowBar(window.scrollY > 320);
@@ -36,35 +40,45 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
     setChatOpen(true);
     track("chatbot_open", { mode: aiEnabled ? "ai" : "guide" });
   };
-  const assistantLabel = aiEnabled ? "Open Prixa AI assistant" : "Open service guide";
+  const assistantLabel = aiEnabled
+    ? "Open Prixa AI assistant"
+    : "Open service guide";
 
   return (
     <>
       {/* Desktop cluster */}
-      <div className="fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-3 lg:flex" aria-label="Contact options">
-        <FloatingLink
-          href={brand.email.href}
-          label={`Email ${brand.email.address}`}
-          onClick={() => track("email_click", { location: "dock" })}
-        >
-          <Icon name="mail" size={19} />
-        </FloatingLink>
-        <FloatingLink
-          href={brand.phone.href}
-          label={`Call ${brand.phone.display}`}
-          onClick={() => track("phone_click", { location: "dock" })}
-        >
-          <Icon name="phone" size={19} />
-        </FloatingLink>
-        <FloatingLink
-          href={whatsappHref()}
-          external
-          label="Chat with Prixa Media on WhatsApp"
-          className="border-transparent bg-[#1f7a4a] text-white hover:bg-[#186a3f]"
-          onClick={() => track("whatsapp_click", { location: "dock" })}
-        >
-          <WhatsAppGlyph size={22} />
-        </FloatingLink>
+      <div
+        className="fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-3 lg:flex"
+        aria-label="Contact options"
+      >
+        {/* While the panel is open these sit behind it, and the panel has its own contact options. */}
+        {!chatOpen && (
+          <>
+            <FloatingLink
+              href={brand.email.href}
+              label={`Email ${brand.email.address}`}
+              onClick={() => track("email_click", { location: "dock" })}
+            >
+              <Icon name="mail" size={19} />
+            </FloatingLink>
+            <FloatingLink
+              href={brand.phone.href}
+              label={`Call ${brand.phone.display}`}
+              onClick={() => track("phone_click", { location: "dock" })}
+            >
+              <Icon name="phone" size={19} />
+            </FloatingLink>
+            <FloatingLink
+              href={whatsappHref()}
+              external
+              label="Chat with Prixa Media on WhatsApp"
+              className="border-transparent bg-[#1f7a4a] text-white hover:bg-[#186a3f]"
+              onClick={() => track("whatsapp_click", { location: "dock" })}
+            >
+              <WhatsAppGlyph size={22} />
+            </FloatingLink>
+          </>
+        )}
         <button
           type="button"
           onClick={openChat}
@@ -90,22 +104,32 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
           {!hideCta && (
             <Link
               href={consultationCta.href}
-              onClick={() => track("consultation_cta_click", { location: "mobile_bar" })}
+              onClick={() =>
+                track("consultation_cta_click", { location: "mobile_bar" })
+              }
               className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary"
             >
               <span className="truncate">{consultationCta.label}</span>
             </Link>
           )}
-          <div className={`flex gap-2 ${hideCta ? "w-full justify-center" : ""}`}>
+          <div
+            className={`flex gap-2 ${hideCta ? "w-full justify-center" : ""}`}
+          >
             <BarIcon
               href={whatsappHref()}
               external
               label="WhatsApp"
-              onClick={() => track("whatsapp_click", { location: "mobile_bar" })}
+              onClick={() =>
+                track("whatsapp_click", { location: "mobile_bar" })
+              }
             >
               <WhatsAppGlyph size={21} />
             </BarIcon>
-            <BarIcon href={brand.phone.href} label="Call" onClick={() => track("phone_click", { location: "mobile_bar" })}>
+            <BarIcon
+              href={brand.phone.href}
+              label="Call"
+              onClick={() => track("phone_click", { location: "mobile_bar" })}
+            >
               <Icon name="phone" size={20} />
             </BarIcon>
             <button
@@ -122,7 +146,9 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
         </div>
       </div>
 
-      {chatOpen && <ChatWidget aiEnabled={aiEnabled} onClose={() => setChatOpen(false)} />}
+      {chatOpen && (
+        <ChatWidget aiEnabled={aiEnabled} onClose={() => setChatOpen(false)} />
+      )}
     </>
   );
 }
@@ -150,7 +176,8 @@ function FloatingLink({
       onClick={onClick}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`inline-flex size-12 items-center justify-center rounded-full border shadow-[0_10px_30px_-18px_hsl(var(--shadow-color)/0.6)] transition-colors ${
-        className || "border-line bg-surface text-ink hover:border-primary hover:text-primary"
+        className ||
+        "border-line bg-surface text-ink hover:border-primary hover:text-primary"
       }`}
     >
       {children}

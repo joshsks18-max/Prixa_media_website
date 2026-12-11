@@ -1,19 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { services } from "@/config/services";
 import { consentWording, enquiryFieldsSchema, fieldErrors } from "@/lib/validation/enquiry";
 import { postEnquiry, readAttribution, rememberSubmission } from "@/lib/enquiry/client";
 import { Turnstile } from "@/components/forms/Turnstile";
 import { Icon } from "@/components/ui/Icon";
+import { track } from "@/lib/analytics/events";
+
+/** Milliseconds since the form appeared (spam heuristic; humans take a few seconds). */
+const elapsedSince = (t: number) => Date.now() - t;
 
 /**
  * Shown when the assistant recommends services. Contact details are typed into this form,
- * never into the AI chat, and a CRM lead is only created after the visitor gives explicit consent.
+ * never into the chat itself, and a CRM lead is only created after the visitor gives explicit consent.
+ * Used by both the AI chat and the guided (non-AI) chat; leads are tagged source "chatbot".
  */
-export function ChatLeadForm({ suggestion }: { suggestion: { services: string[]; summary: string } }) {
+export function ChatLeadForm({
+  suggestion,
+  startOpen = false,
+  mode = "ai",
+}: {
+  suggestion: { services: string[]; summary: string };
+  startOpen?: boolean;
+  mode?: "ai" | "guide";
+}) {
   const names = suggestion.services.map((slug) => services.find((s) => s.slug === slug)!).filter(Boolean);
-  const [open, setOpen] = useState(false);
+  const serviceLabels = names.length ? names.map((s) => s.formLabel) : ["Not Sure Yet"];
+  const [open, setOpen] = useState(startOpen);
+  const [renderedAt] = useState(() => Date.now());
+  const honeypot = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -29,7 +45,7 @@ export function ChatLeadForm({ suggestion }: { suggestion: { services: string[];
       businessName: String(fd.get("businessName") || ""),
       phone: String(fd.get("phone") || ""),
       email: String(fd.get("email") || ""),
-      services: names.map((s) => s.formLabel),
+      services: serviceLabels,
       challenges: suggestion.summary,
       consentContact: fd.get("consentContact") === "on",
       consentMarketingEmail: false,
@@ -49,10 +65,13 @@ export function ChatLeadForm({ suggestion }: { suggestion: { services: string[];
       source: "chatbot",
       utm: readAttribution(),
       turnstileToken: token,
+      website: honeypot.current?.value ?? "",
+      elapsedMs: elapsedSince(renderedAt),
     });
     setBusy(false);
     if (res.ok) {
       rememberSubmission(res.reference);
+      track("enquiry_submitted", { lead_ref: "chatbot", mode, services_count: serviceLabels.length });
       setDone(res.reference);
     } else {
       setFormError(res.message);
@@ -73,8 +92,12 @@ export function ChatLeadForm({ suggestion }: { suggestion: { services: string[];
 
   return (
     <div className="rounded-[var(--radius-sm)] border border-line p-4">
-      <p className="text-sm text-ink-2">Suggested starting point:</p>
-      <p className="mt-1 font-display font-bold text-ink">{names.map((s) => s.name).join(" + ")}</p>
+      {names.length > 0 && (
+        <>
+          <p className="text-sm text-ink-2">Suggested starting point:</p>
+          <p className="mt-1 font-display font-bold text-ink">{names.map((s) => s.name).join(" + ")}</p>
+        </>
+      )}
       {!open ? (
         <button
           type="button"
@@ -84,7 +107,7 @@ export function ChatLeadForm({ suggestion }: { suggestion: { services: string[];
           Request a free callback
         </button>
       ) : (
-        <form onSubmit={submit} noValidate className="mt-3 space-y-3 text-sm">
+        <form onSubmit={submit} noValidate className={`relative space-y-3 text-sm ${names.length ? "mt-3" : ""}`}>
           <p className="text-ink-2">
             We&apos;ll share this summary with our team: <span className="italic">“{suggestion.summary}”</span>
           </p>
@@ -129,6 +152,10 @@ export function ChatLeadForm({ suggestion }: { suggestion: { services: string[];
             <input type="checkbox" name="consentWhatsapp" className="mt-1 size-4 accent-[var(--primary)]" />
             <span className="text-ink-2">{consentWording.whatsapp} (optional)</span>
           </label>
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="chat-website">Website</label>
+            <input ref={honeypot} id="chat-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+          </div>
           <Turnstile onToken={setToken} />
           {formError && (
             <p role="alert" className="text-danger">

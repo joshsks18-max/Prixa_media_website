@@ -50,6 +50,24 @@ test("a visitor submits the enquiry form and sees their reference", async ({ pag
   expect(secondRef).not.toBe(firstRef);
 });
 
+test("a visitor leaves their details through the guided assistant", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Find the right service/ }).click();
+  const chat = page.getByRole("dialog", { name: "Prixa Guide" });
+  await chat.getByRole("button", { name: "Help me find the right service" }).click();
+  await chat.getByRole("button", { name: "Startup" }).click();
+  await chat.getByRole("button", { name: "I have no website, or it is outdated" }).click();
+  await chat.getByRole("button", { name: "Get more enquiries and customers" }).click();
+  await chat.getByRole("button", { name: "Yes, request a free callback" }).click();
+  await page.waitForTimeout(2600);
+  await chat.getByLabel("Full name").fill(`Guide Visitor ${stamp}`);
+  await chat.getByLabel("Phone number").fill("98400 54321");
+  await chat.getByLabel("Email address").fill(`guide-${stamp}@example.com`);
+  await chat.getByText(/I agree that Prixa Media may store my details/).click();
+  await chat.getByRole("button", { name: "Send my details" }).click();
+  await expect(chat.getByText(/Request received \(reference PM-\d+\)/)).toBeVisible();
+});
+
 test("wrong password is rejected", async ({ page }) => {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill(email!);
@@ -66,6 +84,13 @@ test("owner manages the lead through the CRM", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByText(leadName)).toBeVisible();
+
+  // The guided-assistant lead is saved with source Chatbot and the visitor's answers.
+  await page.goto(`/admin/leads?q=${encodeURIComponent(`guide-${stamp}`)}`);
+  await page.getByRole("link", { name: `Guide Visitor ${stamp}` }).click();
+  await expect(page.getByText("Chatbot").first()).toBeVisible();
+  await expect(page.getByText(/Main challenge: I have no website, or it is outdated/)).toBeVisible();
+  await expect(page.getByText("Web Development").first()).toBeVisible();
 
   // Search and open the lead
   await page.goto(`/admin/leads?q=${encodeURIComponent(stamp)}`);
