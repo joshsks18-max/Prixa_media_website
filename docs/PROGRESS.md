@@ -38,7 +38,7 @@ Branch `build/website`. Last updated 2026-12-10.
 
 ## After launch
 
-- 2026-12-11: The enquiry form now stays on the page after a successful submit, shows the reference and clears itself so the same visitor can send another enquiry. "Complete Business Growth Solution" and "Not Sure Yet" are chosen on their own: picking one clears and locks the four services, and the API rejects any other combination.
+- 2026-12-11: After a successful submit the enquiry form clears itself and the visitor goes to the thank-you page (the owner preferred this to an in-page message), so the same visitor can send another enquiry. "Complete Business Growth Solution" and "Not Sure Yet" are chosen on their own: picking one clears and locks the four services, and the API rejects any other combination.
 
 ## Next
 

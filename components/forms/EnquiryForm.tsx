@@ -1,16 +1,16 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { enquiryServiceOptions, isExclusiveEnquiryOption, services } from "@/config/services";
 import { brand, whatsappHref } from "@/config/brand";
 import { consentWording, enquiryFieldsSchema, fieldErrors, toggleService } from "@/lib/validation/enquiry";
 import { postEnquiry, readAttribution, rememberSubmission } from "@/lib/enquiry/client";
-import { track, trackOnce } from "@/lib/analytics/events";
+import { track } from "@/lib/analytics/events";
 import { Button } from "@/components/ui/Button";
 import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
 import { Turnstile } from "./Turnstile";
-import { enquiryPage, thankYou } from "@/config/content";
+import { enquiryPage } from "@/config/content";
 
 type Values = {
   fullName: string;
@@ -57,13 +57,13 @@ function blankValues(services: string[] = []): Values {
 }
 
 export function EnquiryForm() {
+  const router = useRouter();
   const params = useSearchParams();
   const [values, setValues] = useState<Values>(() => blankValues(initialServices(params.get("service"))));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState<{ message: string; status: number } | null>(null);
-  const [sentRef, setSentRef] = useState<string | null>(null);
   const [token, setToken] = useState<string | undefined>();
   // A fresh key and start time per enquiry, so a second enquiry is not mistaken for a retry of the first.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
@@ -123,7 +123,6 @@ export function EnquiryForm() {
     }
     setStatus("submitting");
     setSubmitError(null);
-    setSentRef(null);
     const res = await postEnquiry({
       ...values,
       idempotencyKey,
@@ -135,8 +134,7 @@ export function EnquiryForm() {
     });
     if (res.ok) {
       rememberSubmission(res.reference);
-      trackOnce(`lead:${res.reference}`, "enquiry_submitted", { lead_ref: "website" });
-      // Clear the form in place so the same visitor can send another enquiry straight away.
+      // Clear the form so it is empty and ready for another enquiry, then show the thank-you page.
       setValues(blankValues());
       setErrors({});
       setTouched({});
@@ -147,11 +145,7 @@ export function EnquiryForm() {
       setRound((r) => r + 1);
       if (honeypot.current) honeypot.current.value = "";
       started.current = false;
-      setSentRef(res.reference);
-      window.requestAnimationFrame(() => {
-        summaryRef.current?.focus();
-        summaryRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-      });
+      router.replace(`/thank-you?ref=${encodeURIComponent(res.reference)}`);
       return;
     }
     setStatus("error");
@@ -179,19 +173,6 @@ export function EnquiryForm() {
       </p>
 
       <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
-        {sentRef && (
-          <div role="status" className="rounded-[var(--radius-sm)] border border-primary/50 bg-accent-bg p-4">
-            <p className="flex items-center gap-2 font-semibold text-ink">
-              <Icon name="check" size={18} className="text-primary" /> {enquiryPage.sentHeadline}
-            </p>
-            <p className="mt-1.5 text-sm text-ink">{thankYou.body}</p>
-            <p className="mt-2 text-sm text-ink">
-              Your reference: <strong className="font-semibold">{sentRef}</strong>. We&apos;ll respond {brand.responseCommitment} during
-              business hours ({brand.hours.label}).
-            </p>
-            <p className="mt-2 text-sm text-ink-2">{enquiryPage.sentAgain}</p>
-          </div>
-        )}
         {status === "error" && errorList.length > 0 && (
           <div className="rounded-[var(--radius-sm)] border border-danger/50 bg-danger/5 p-4">
             <p className="flex items-center gap-2 font-semibold text-danger">

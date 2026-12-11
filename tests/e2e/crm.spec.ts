@@ -24,15 +24,16 @@ test("a visitor submits the enquiry form and sees their reference", async ({ pag
   await page.locator("#challenges").fill("We get walk-in customers but very few online enquiries.");
   await page.locator("#consentContact").check();
   await page.getByRole("button", { name: "Request My Free Consultation" }).click();
-  // The form stays on the page, shows the reference and clears itself for another enquiry.
-  await expect(page.getByText("Thank you. Your enquiry has been sent.")).toBeVisible();
-  await expect(page.getByText(/PM-\d+/).first()).toBeVisible();
-  await expect(page).toHaveURL(/\/enquiry/);
+  await expect(page).toHaveURL(/\/thank-you\?ref=PM-\d+/);
+  const firstRef = (await page.getByText(/PM-\d+/).first().textContent())?.match(/PM-\d+/)?.[0];
+  expect(firstRef).toBeTruthy();
+
+  // Back on the enquiry page the form is empty and ready for another enquiry.
+  await page.goto("/enquiry");
   await expect(page.locator("#fullName")).toHaveValue("");
   await expect(page.locator("#email")).toHaveValue("");
   await expect(page.locator("#challenges")).toHaveValue("");
   await expect(page.locator("#consentContact")).not.toBeChecked();
-  const firstRef = (await page.getByText(/PM-\d+/).first().textContent())?.match(/PM-\d+/)?.[0];
 
   // The same visitor sends a second enquiry right away and gets a new reference.
   await page.waitForTimeout(2600);
@@ -43,7 +44,7 @@ test("a visitor submits the enquiry form and sees their reference", async ({ pag
   await page.locator("#challenges").fill("Second enquiry: we also want to look at our website.");
   await page.locator("#consentContact").check();
   await page.getByRole("button", { name: "Request My Free Consultation" }).click();
-  await expect(page.locator("#fullName")).toHaveValue("");
+  await expect(page).toHaveURL(/\/thank-you\?ref=PM-\d+/);
   const secondRef = (await page.getByText(/PM-\d+/).first().textContent())?.match(/PM-\d+/)?.[0];
   expect(secondRef).toBeTruthy();
   expect(secondRef).not.toBe(firstRef);
