@@ -26,7 +26,31 @@ Check API details against Resend's current docs on activation.
 
 Messages go only to people who ticked the WhatsApp consent box. Replying STOP opts them out. Delivery statuses and replies appear in the lead's history.
 
-## Prixa AI chatbot — Anthropic API (paid per use)
+## Prixa AI chatbot — Google Gemini free tier (₹0, default)
+
+1. Go to https://aistudio.google.com and sign in with your Google account. Accept the terms. Do **not** set up billing: without billing the project stays on the free tier and cannot be charged.
+2. Open **Get API key** → **Create API key**, choose the default project, and copy the key.
+3. In Netlify: Project configuration → Environment variables → add `GEMINI_API_KEY` (the key, marked secret) and `ENABLE_AI_CHATBOT=true`.
+4. Redeploy (push any commit to `main`) so the change takes effect.
+
+Model: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Free-tier limits are shown in AI Studio under Rate limits and reset at midnight Pacific time (1:30 PM IST). When Gemini answers "too many requests", the key stops working, or `AI_DAILY_REQUEST_LIMIT` (200) is reached, the visitor is switched to the guided questions for the rest of their visit.
+
+Data: on the free tier Google may use chats to improve its products and people may review them. The privacy policy says so, and the chat asks visitors not to share sensitive details. Moving to Gemini's paid tier (needs approval) stops this.
+
+To switch the AI off, set `ENABLE_AI_CHATBOT=false` (or delete the key) and redeploy.
+
+## Prixa AI chatbot — Groq free plan (₹0, alternative)
+
+1. Sign in at https://console.groq.com (Google sign-in works; no card needed) and stay on the Free plan. Do not add billing.
+2. Open **API Keys**, choose **Create API Key**, name it `prixa-website`, and copy it (it is shown once).
+3. In Netlify: Project configuration → Environment variables → add `GROQ_API_KEY` (the key) and `ENABLE_AI_CHATBOT=true`. Mark the key as a secret.
+4. Redeploy (push any commit to `main`) so the change takes effect.
+
+Model: `GROQ_MODEL` (default `openai/gpt-oss-20b`). Groq's free plan allows roughly 1,000 requests a day on this model; current limits are on Groq's Limits page. When Groq answers "too many requests", or the key stops working, or `AI_DAILY_REQUEST_LIMIT` is reached, the visitor is switched to the guided questions for the rest of their visit. Groq says it does not keep request data by default except short-term logs for errors and abuse (up to 30 days); turn those off in Groq's Data Controls if you prefer.
+
+To switch the AI off again, set `ENABLE_AI_CHATBOT=false` (or delete the key) and redeploy.
+
+## Prixa AI chatbot — Anthropic API (paid per use, alternative)
 
 1. Create a key in the Anthropic Console and **set a monthly spend limit** there.
 2. Set `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-opus-5-5`; a smaller model costs less), and `ENABLE_AI_CHATBOT=true`.

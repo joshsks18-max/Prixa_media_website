@@ -39,7 +39,7 @@ async function Settings() {
     ["Database and sign-in (Supabase)", f.supabase],
     ["Email (Resend)", f.email],
     ["WhatsApp Cloud API", f.whatsapp],
-    ["AI assistant (Anthropic)", f.aiChatbot],
+    [`AI assistant (${f.aiProvider === "gemini" ? "Gemini, free tier" : f.aiProvider === "groq" ? "Groq, free plan" : "Anthropic"})`, f.aiChatbot],
     ["Scheduled jobs", f.scheduledFollowups],
     ["Analytics (GA4 / Meta Pixel)", f.analytics],
     ["Spam check (Turnstile)", f.turnstile],

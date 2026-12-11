@@ -2,7 +2,7 @@ import { brand } from "./brand";
 import type { LegalSection } from "@/components/sections/LegalPage";
 
 /** Draft legal copy. FLAGGED FOR OWNER + LEGAL REVIEW before launch. Keep in sync with real functionality. */
-export const legalUpdated = "10 December 2026";
+export const legalUpdated = "11 December 2026";
 
 export const privacySections: LegalSection[] = [
   {
@@ -42,9 +42,9 @@ export const privacySections: LegalSection[] = [
   {
     heading: "AI assistant",
     body: [
-      "When it is switched on, the website assistant (Prixa AI) is powered by Anthropic's Claude models. Messages you type are sent to Anthropic to generate replies. Please do not share passwords, bank details or confidential customer information in the chat.",
+      "When it is switched on, the website assistant (Prixa AI) is powered by Google's Gemini models (or, if we change provider, by Groq or Anthropic). Messages you type are sent to that service to generate replies. We use Google's free Gemini service, under which Google may use the messages and replies to improve its products, and people at Google may review them. Please do not share passwords, bank details or confidential customer information in the chat.",
       "We do not store chat transcripts in our CRM. We store only usage counts needed to limit cost and abuse. If you choose to request a callback from the assistant, the contact details you type into the callback form and a short summary of your needs are saved as an enquiry, only after you give consent.",
-      "When the assistant is switched off, the website shows a guided service finder instead. It is not an AI and does not send your answers anywhere.",
+      "When the assistant is switched off or has reached its daily limit, the website shows a guided service finder instead. It is not an AI and does not send your answers anywhere.",
     ],
   },
   {
@@ -56,7 +56,7 @@ export const privacySections: LegalSection[] = [
         "Our website hosting provider — serves this website",
         "Resend — sends confirmation and follow-up emails (when enabled)",
         "Meta (WhatsApp Business Platform) — sends WhatsApp messages (when enabled and only with your consent)",
-        "Anthropic — powers the AI assistant (when enabled)",
+        "Google (Gemini API) — powers the AI assistant (when enabled); Groq or Anthropic may be used instead",
         "Google Analytics and Meta Pixel — website analytics, only after you accept analytics cookies",
         "Cloudflare Turnstile — spam protection on forms (when enabled)",
       ],

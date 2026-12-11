@@ -25,3 +25,4 @@ Things that are not finished, not verified, or waiting on the owner.
 - The CRM does not yet flag leads that have passed the one-business-hour reply promise (the calculation exists in `lib/business-hours.ts` but is not wired into the dashboard). There is no SMS or phone alert; new-lead email alerts need Resend.
 - Only one owner role exists. Adding staff accounts would need a roles design.
 - Blog content is Markdown; there is no rich-text editor or image gallery beyond the cover image.
+- The Gemini and Groq assistants are tested with mocked API responses only. Try a few chats on the live site after adding the key.

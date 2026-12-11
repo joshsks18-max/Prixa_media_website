@@ -16,6 +16,12 @@ const serverSchema = z.object({
   ADMIN_EMAIL: opt.pipe(z.string().email().optional()),
   ANTHROPIC_API_KEY: opt,
   ANTHROPIC_MODEL: opt,
+  /** Which AI service powers the assistant: "gemini" or "groq" (free tiers) or "anthropic" (paid). */
+  AI_PROVIDER: opt.pipe(z.enum(["gemini", "groq", "anthropic"]).optional()),
+  GEMINI_API_KEY: opt,
+  GEMINI_MODEL: opt,
+  GROQ_API_KEY: opt,
+  GROQ_MODEL: opt,
   AI_MAX_MESSAGES_PER_SESSION: opt.transform((v) => (v ? Number(v) : 16)).pipe(z.number().int().min(2).max(60)),
   AI_MAX_OUTPUT_TOKENS: opt.transform((v) => (v ? Number(v) : 1500)).pipe(z.number().int().min(300).max(4000)),
   AI_DAILY_REQUEST_LIMIT: opt.transform((v) => (v ? Number(v) : 200)).pipe(z.number().int().min(1).max(100000)),
@@ -76,9 +82,12 @@ export function flags() {
   const supabase = Boolean(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL && publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY && env.SUPABASE_SERVICE_ROLE_KEY,
   );
+  const aiProvider = aiProviderFor(env);
   return {
     supabase,
-    aiChatbot: !isTest && env.ENABLE_AI_CHATBOT && Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL),
+    /** The AI assistant is on only when switched on AND the chosen provider has its key. Otherwise visitors get the guided questions. */
+    aiChatbot: !isTest && env.ENABLE_AI_CHATBOT && aiProvider !== null,
+    aiProvider,
     email: !isTest && env.ENABLE_EMAIL_AUTOMATION && Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
     whatsapp:
       !isTest &&
@@ -94,3 +103,20 @@ export function flags() {
 }
 
 export type Flags = ReturnType<typeof flags>;
+
+/**
+ * The AI provider to use, or null when its credentials are missing.
+ * AI_PROVIDER picks one explicitly; otherwise the first with a key wins: Gemini, Groq, then Anthropic.
+ */
+export function aiProviderFor(env: ServerEnv): "gemini" | "groq" | "anthropic" | null {
+  const geminiReady = Boolean(env.GEMINI_API_KEY);
+  const groqReady = Boolean(env.GROQ_API_KEY);
+  const anthropicReady = Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL);
+  if (env.AI_PROVIDER === "gemini") return geminiReady ? "gemini" : null;
+  if (env.AI_PROVIDER === "groq") return groqReady ? "groq" : null;
+  if (env.AI_PROVIDER === "anthropic") return anthropicReady ? "anthropic" : null;
+  if (geminiReady) return "gemini";
+  if (groqReady) return "groq";
+  if (anthropicReady) return "anthropic";
+  return null;
+}

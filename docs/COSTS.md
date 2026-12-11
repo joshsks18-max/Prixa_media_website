@@ -14,6 +14,8 @@ Prices were checked on 2026-12-10 and change often; re-check each provider's pri
 | Cloudflare Turnstile | Optional | ₹0 | |
 | GA4, Meta Pixel | Optional | ₹0 | |
 | WhatsApp Cloud API | Optional, **paid** | Per message | Utility templates are charged per delivered message in India. Needs approval. |
+| Google Gemini API (chatbot, default) | Free tier | ₹0 | Daily limits; no billing set up, so it cannot charge. Free-tier chats may be used by Google to improve products. Falls back to the guided questions at the limit. |
+| Groq API (chatbot, alternative) | Free plan | ₹0 | Daily request/token limits; no card on file, so it cannot charge. When the limit is hit, visitors get the guided questions. |
 | Anthropic API (chatbot) | Optional, **paid** | Per token | No free tier. Set a monthly spend limit in the Anthropic Console. Needs approval. |
 
 **Minimum: ₹0 per month** (Netlify Free + Supabase Free + Resend Free), plus the domain renewal.
