@@ -2,8 +2,6 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./config/security-headers";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   poweredByHeader: false,
   reactStrictMode: true,
   env: {

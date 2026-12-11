@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { audit } from "./audit";
@@ -95,11 +95,6 @@ export async function savePost(_prev: PostActionResult | undefined, formData: Fo
     if (error.code === "23505") return { ok: false, error: "Another article already uses this slug.", fieldErrors: { slug: "Already in use." } };
     return { ok: false, error: "Could not save the article." };
   }
-  if (d.intent !== "save" || existing.status === "published") {
-    updateTag("blog");
-    updateTag(`blog:${existing.slug}`);
-    if (existing.slug !== d.slug) updateTag(`blog:${d.slug}`);
-  }
   if (d.intent !== "save") await audit(admin, `post.${d.intent}`, "blog_post", d.id, { slug: d.slug });
   refresh();
   const message =
@@ -118,10 +113,6 @@ export async function deletePost(id: string): Promise<ActionResult> {
   if (!uuid.safeParse(id).success) return { ok: false, error: "Invalid article." };
   const { data } = await admin.supabase.from("blog_posts").select("slug, status").eq("id", id).maybeSingle();
   await admin.supabase.from("blog_posts").delete().eq("id", id);
-  if (data?.status === "published") {
-    updateTag("blog");
-    updateTag(`blog:${data.slug}`);
-  }
   await audit(admin, "post.delete", "blog_post", id, { slug: data?.slug });
   redirect("/admin/blog");
 }
