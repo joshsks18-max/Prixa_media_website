@@ -7,3 +7,17 @@
   NODE_VERSION = "22"
   # Telemetry off during builds.
   NEXT_TELEMETRY_DISABLED = "1"
+
+# One public address: send the temporary netlify.app address to the real domain (better for Google).
+# The Search Console verification file stays readable on both addresses.
+[[redirects]]
+  from = "https://prixamedia.netlify.app/googlee45f1283164c6b43.html"
+  to = "/googlee45f1283164c6b43.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://prixamedia.netlify.app/*"
+  to = "https://prixamedia.digital/:splat"
+  status = 301
+  force = true
