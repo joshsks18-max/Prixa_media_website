@@ -8,6 +8,7 @@ import { brand, whatsappHref } from "@/config/brand";
 import { consultationCta } from "@/config/navigation";
 import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics/events";
+import { AssistantOrb } from "@/components/chatbot/AssistantOrb";
 
 const ChatWidget = dynamic(
   () => import("@/components/chatbot/ChatWidget").then((m) => m.ChatWidget),
@@ -40,10 +41,15 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const { fresh, greeting, dismissGreeting, markOpened } = useLauncherAttention();
   const openChat = () => {
     setChatOpen(true);
+    markOpened();
     track("chatbot_open", { mode: aiEnabled ? "ai" : "guide" });
   };
+  const greetingText = aiEnabled
+    ? "Hi, I'm Prixa AI. Tell me about your business and I'll suggest where to start."
+    : "Not sure which service fits? Answer three quick questions.";
   const assistantLabel = aiEnabled
     ? "Open Prixa AI assistant"
     : "Open service guide";
@@ -83,17 +89,24 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
             </FloatingLink>
           </>
         )}
-        <button
-          type="button"
-          onClick={openChat}
-          aria-haspopup="dialog"
-          aria-expanded={chatOpen}
-          className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-primary pl-4 pr-5 font-semibold text-on-primary shadow-[0_16px_40px_-16px_var(--primary)] transition-colors hover:bg-primary-hover"
-        >
-          <Icon name="chat" size={20} />
-          <span>{aiEnabled ? "Ask Prixa AI" : "Find the right service"}</span>
-          <span className="sr-only">{assistantLabel}</span>
-        </button>
+        <div className="relative">
+          {greeting && !chatOpen && (
+            <Greeting text={greetingText} onOpen={openChat} onDismiss={dismissGreeting} className="absolute bottom-1/2 right-full mr-3 w-64 translate-y-1/2" />
+          )}
+          <button
+            type="button"
+            onClick={openChat}
+            aria-haspopup="dialog"
+            aria-expanded={chatOpen}
+            className={`assistant-launcher group relative inline-flex h-14 items-center gap-2.5 rounded-full bg-primary pl-2.5 pr-5 font-semibold text-on-primary shadow-[0_16px_40px_-16px_var(--primary)] transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_20px_44px_-14px_var(--primary)] ${fresh ? "assistant-ping" : ""}`}
+          >
+            <span className="rounded-full bg-white/15 p-1">
+              <AssistantOrb size={32} />
+            </span>
+            <span>{aiEnabled ? "Ask Prixa AI" : "Find the right service"}</span>
+            <span className="sr-only">{assistantLabel}</span>
+          </button>
+        </div>
       </div>
 
       {/* Mobile sticky bar */}
@@ -147,13 +160,22 @@ export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
               aria-label={assistantLabel}
               aria-haspopup="dialog"
               aria-expanded={chatOpen}
-              className="inline-flex size-12 items-center justify-center rounded-full border border-line text-ink"
+              className={`assistant-launcher relative inline-flex size-12 items-center justify-center rounded-full border border-primary/30 bg-accent-bg ${fresh ? "assistant-ping" : ""}`}
             >
-              <Icon name="chat" size={20} />
+              <AssistantOrb size={30} />
             </button>
           </div>
         </div>
       </div>
+
+      {greeting && !chatOpen && showBar && !typing && (
+        <Greeting
+          text={greetingText}
+          onOpen={openChat}
+          onDismiss={dismissGreeting}
+          className="fixed bottom-[calc(80px+max(0px,env(safe-area-inset-bottom))+var(--dock-offset,0px))] right-3 z-40 w-[min(17rem,calc(100vw-24px))] lg:hidden"
+        />
+      )}
 
       {chatOpen && (
         <ChatWidget aiEnabled={aiEnabled} onClose={() => setChatOpen(false)} />
@@ -217,6 +239,77 @@ function BarIcon({
     >
       {children}
     </a>
+  );
+}
+
+const SEEN_KEY = "prixa-chat-seen";
+const GREETED_KEY = "prixa-chat-greeted";
+
+/**
+ * Draws a little attention to the assistant without nagging:
+ * - `fresh`: a soft ping ring around the launcher until the visitor first opens the chat (per browser tab session).
+ * - `greeting`: one short speech bubble, once per session, a few seconds after arriving; it hides itself after
+ *   12 seconds, or when dismissed or the chat is opened.
+ */
+function useLauncherAttention() {
+  const [fresh, setFresh] = useState(false);
+  const [greeting, setGreeting] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    let greeted = false;
+    try {
+      seen = sessionStorage.getItem(SEEN_KEY) === "1";
+      greeted = sessionStorage.getItem(GREETED_KEY) === "1";
+    } catch {
+      /* storage blocked: behave as a first visit */
+    }
+    // Read after hydration, so the server and browser render the same first frame.
+    const frame = window.requestAnimationFrame(() => setFresh(!seen));
+    if (seen || greeted) return () => window.cancelAnimationFrame(frame);
+    const show = window.setTimeout(() => {
+      setGreeting(true);
+      try {
+        sessionStorage.setItem(GREETED_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+    }, 6000);
+    const hide = window.setTimeout(() => setGreeting(false), 18000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
+  }, []);
+  const markOpened = () => {
+    setFresh(false);
+    setGreeting(false);
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+  };
+  return { fresh, greeting, dismissGreeting: () => setGreeting(false), markOpened };
+}
+
+function Greeting({ text, onOpen, onDismiss, className = "" }: { text: string; onOpen: () => void; onDismiss: () => void; className?: string }) {
+  return (
+    <div role="status" className={`greeting-in ${className}`}>
+      <div className="relative flex items-start gap-2 rounded-[var(--radius-md)] border border-line bg-surface py-2.5 pl-3.5 pr-2 text-sm text-ink shadow-[0_18px_40px_-20px_hsl(var(--shadow-color)/0.6)]">
+        <button type="button" onClick={onOpen} className="flex-1 text-left leading-snug">
+          {text}
+        </button>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss message"
+          className="-my-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-bg-2 hover:text-ink"
+        >
+          <Icon name="close" size={14} />
+        </button>
+      </div>
+    </div>
   );
 }
 
