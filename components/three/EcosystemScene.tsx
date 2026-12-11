@@ -20,6 +20,8 @@ export interface SceneProps {
   /** When false the render loop stops entirely (offscreen or hidden tab). */
   running: boolean;
   onReady?: () => void;
+  /** Mobile browsers can drop the 3D context under memory pressure; the hero then shows the poster. */
+  onContextLost?: () => void;
 }
 
 const palette = {
@@ -65,7 +67,7 @@ function modulePosition(slug: ServiceSlug, sway: number, time: number, target: T
   return target;
 }
 
-function Ecosystem({ theme, lowPower, reducedMotion }: Omit<SceneProps, "running" | "onReady">) {
+function Ecosystem({ theme, lowPower, reducedMotion }: Omit<SceneProps, "running" | "onReady" | "onContextLost">) {
   const c = palette[theme];
   const router = useRouter();
   const root = useRef<THREE.Group>(null);
@@ -370,7 +372,7 @@ function FrameGate({ running, reducedMotion }: { running: boolean; reducedMotion
   return null;
 }
 
-export default function EcosystemScene({ theme, lowPower, reducedMotion, running, onReady }: SceneProps) {
+export default function EcosystemScene({ theme, lowPower, reducedMotion, running, onReady, onContextLost }: SceneProps) {
   const [dpr] = useState<[number, number]>(() => (lowPower ? [1, 1.25] : [1, 1.75]));
   const c = palette[theme];
   return (
@@ -382,6 +384,14 @@ export default function EcosystemScene({ theme, lowPower, reducedMotion, running
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.setClearColor(0x000000, 0);
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (e) => {
+            e.preventDefault();
+            onContextLost?.();
+          },
+          { once: true },
+        );
         onReady?.();
       }}
       style={{ touchAction: "pan-y" }}

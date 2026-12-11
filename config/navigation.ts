@@ -25,4 +25,10 @@ export const legalNav = [
   { label: "Terms and conditions", href: "/terms" },
 ];
 
-export const consultationCta = { label: "Book a Free Consultation", href: "/enquiry" } as const;
+export const consultationCta = {
+  label: "Book a Free Consultation",
+  /** Shorter wording for the mobile bottom bar, so the button never cuts off mid-word on small phones. */
+  shortLabel: "Free Consultation",
+  tinyLabel: "Enquire Now",
+  href: "/enquiry",
+} as const;

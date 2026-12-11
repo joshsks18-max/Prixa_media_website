@@ -36,7 +36,7 @@ export function Footer() {
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer me"
-                      className="text-sm font-medium text-ink-2 underline-offset-4 hover:text-primary hover:underline"
+                      className="inline-flex min-h-8 items-center text-sm font-medium text-ink-2 underline-offset-4 hover:text-primary hover:underline"
                     >
                       {socialLabels[network] ?? network}
                     </a>
@@ -48,10 +48,10 @@ export function Footer() {
 
           <nav className="col-span-2 md:col-span-2 lg:col-span-2" aria-label="Footer">
             <h3 className="text-sm font-semibold text-ink">Company</h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-0.5">
               {footerNav.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-[0.9375rem] text-ink-2 hover:text-primary">
+                  <Link href={l.href} className="inline-flex min-h-9 items-center text-[0.9375rem] text-ink-2 hover:text-primary">
                     {l.label}
                   </Link>
                 </li>
@@ -61,10 +61,10 @@ export function Footer() {
 
           <nav className="col-span-2 md:col-span-3 lg:col-span-3" aria-label="Services">
             <h3 className="text-sm font-semibold text-ink">Services</h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-0.5">
               {services.map((s) => (
                 <li key={s.slug}>
-                  <Link href={s.href} className="text-[0.9375rem] text-ink-2 hover:text-primary">
+                  <Link href={s.href} className="inline-flex min-h-9 items-center text-[0.9375rem] text-ink-2 hover:text-primary">
                     {s.name}
                   </Link>
                 </li>
@@ -110,10 +110,10 @@ export function Footer() {
           <p>
             © <CopyrightYear /> {brand.name}. All rights reserved.
           </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1">
             {legalNav.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-primary">
+                <Link href={l.href} className="inline-flex min-h-8 items-center hover:text-primary">
                   {l.label}
                 </Link>
               </li>
