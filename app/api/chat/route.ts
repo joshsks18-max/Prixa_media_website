@@ -7,6 +7,15 @@ import { buildSystemPrompt } from "@/lib/chat/prompt";
 import { GROQ_DEFAULT_MODEL, groqReply } from "@/lib/chat/groq";
 import { GEMINI_DEFAULT_MODEL, geminiReply } from "@/lib/chat/gemini";
 import { chatRequestSchema, serviceIds, suggestInputSchema } from "@/lib/chat/schema";
+import { readBodyCapped } from "@/lib/security/body";
+import {
+  MAX_HISTORY_MESSAGES,
+  SAFE_REPLIES,
+  cleanHistoryUserTurn,
+  cleanSummary,
+  screenReply,
+  screenUserMessage,
+} from "@/lib/chat/guardrails";
 
 const SYSTEM = buildSystemPrompt();
 
@@ -31,6 +40,12 @@ function json(body: Record<string, unknown>, status: number) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function ndjson(events: Record<string, unknown>[]) {
+  return new Response(events.map((e) => JSON.stringify(e)).join("\n") + "\n", {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 export async function POST(request: Request) {
   const f = flags();
   const env = serverEnv();
@@ -38,8 +53,8 @@ export async function POST(request: Request) {
   if (!f.aiChatbot) return json({ error: "The AI assistant is switched off. Please use the guided questions or WhatsApp us.", code: "disabled" }, 503);
   if (!isSameOrigin(request.headers)) return json({ error: "Request blocked." }, 403);
 
-  const raw = await request.text();
-  if (raw.length > 80_000) return json({ error: "Conversation too long. Please start a new chat." }, 413);
+  const raw = await readBodyCapped(request, 64_000);
+  if (raw === null) return json({ error: "Conversation too long. Please start a new chat." }, 413);
   let parsed;
   try {
     parsed = chatRequestSchema.safeParse(JSON.parse(raw));
@@ -58,6 +73,22 @@ export async function POST(request: Request) {
   if (!memoryRateLimit(`chat:${ipHash}`, 20, 10 * 60_000)) {
     return json({ error: "Too many messages. Please wait a few minutes or WhatsApp us.", code: "limit" }, 429);
   }
+
+  // Guardrails, step 1: check the newest visitor message. Attempts to override the rules, clearly
+  // off-topic requests and spam get a fixed reply without calling the AI (no free quota used).
+  const limitEvent = userTurns >= env.AI_MAX_MESSAGES_PER_SESSION ? [{ t: "limit" }] : [];
+  const verdict = screenUserMessage(messages[messages.length - 1]!.content);
+  if (verdict.action === "reply") return ndjson([{ t: "text", v: verdict.reply }, ...limitEvent]);
+
+  // Step 2: send only recent turns, with sensitive data masked and earlier replies re-checked
+  // (the browser sends the history, so it could contain text we never wrote).
+  let recent = messages.slice(-MAX_HISTORY_MESSAGES);
+  while (recent[0]?.role !== "user") recent = recent.slice(1);
+  const modelMessages = recent.map((m, i) => ({
+    role: m.role,
+    content: i === recent.length - 1 ? verdict.text : m.role === "user" ? cleanHistoryUserTurn(m.content) : screenReply(m.content).text,
+  }));
+  const notice = verdict.redacted ? `${SAFE_REPLIES.sensitiveNote}\n\n` : "";
   const db = f.supabase ? supabaseAdmin() : null;
   if (db) {
     const today = new Date().toISOString().slice(0, 10);
@@ -73,7 +104,7 @@ export async function POST(request: Request) {
   if (f.aiProvider === "gemini" || f.aiProvider === "groq") {
     const common = {
       system: SYSTEM,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      messages: modelMessages,
       maxTokens: env.AI_MAX_OUTPUT_TOKENS,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
     };
@@ -82,20 +113,29 @@ export async function POST(request: Request) {
         ? await geminiReply({ ...common, apiKey: env.GEMINI_API_KEY!, model: env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL })
         : await groqReply({ ...common, apiKey: env.GROQ_API_KEY!, model: env.GROQ_MODEL || GROQ_DEFAULT_MODEL });
     if (!result.ok) {
+      // The provider's own safety filter withheld the reply: answer politely instead.
+      if (result.reason === "blocked") return ndjson([{ t: "text", v: notice + SAFE_REPLIES.blocked }, ...limitEvent]);
       // Free-plan limit reached or the key stopped working: the browser switches to the guided questions.
       return json(
         { error: "The AI assistant is resting for now, so here are our guided questions instead.", code: result.reason === "quota" ? "fallback" : "unavailable" },
         503,
       );
     }
-    const lines = [JSON.stringify({ t: "text", v: result.text })];
-    if (result.suggestion) lines.push(JSON.stringify({ t: "suggest", ...result.suggestion }));
-    if (userTurns >= env.AI_MAX_MESSAGES_PER_SESSION) lines.push(JSON.stringify({ t: "limit" }));
+    // Guardrails, step 3: check the reply (prices, promises, leaked instructions, links, markdown, length).
+    const reply = screenReply(result.text);
+    const events: Record<string, unknown>[] = [{ t: "text", v: notice + reply.text }];
+    // A reply that leaked instructions is suspect, so its service suggestion is dropped too.
+    if (result.suggestion && reply.issue !== "leak") {
+      const summary = cleanSummary(result.suggestion.summary);
+      if (summary) events.push({ t: "suggest", services: result.suggestion.services, summary });
+    }
+    events.push(...limitEvent);
     if (db) await recordUsage(db, hashIdentifier(`chat:${sessionId}`), result.usage);
-    return new Response(lines.join("\n") + "\n", {
-      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
-    });
+    return ndjson(events);
   }
+
+  // Anthropic (paid, off by default) streams its reply, so step 3 is not applied word by word here.
+  // Its system prompt carries the same rules, and Anthropic adds its own refusal handling.
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 45_000 });
   const encoder = new TextEncoder();
@@ -115,7 +155,7 @@ export async function POST(request: Request) {
             system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
             tools: [suggestTool],
             tool_choice: { type: "auto", disable_parallel_tool_use: true },
-            messages: messages.map((m) => ({ role: m.role, content: m.content })),
+            messages: modelMessages,
           },
           { signal: request.signal },
         );
@@ -133,7 +173,7 @@ export async function POST(request: Request) {
           for (const block of final.content) {
             if (block.type === "tool_use" && block.name === "suggest_services") {
               const input = suggestInputSchema.safeParse(block.input);
-              if (input.success) send({ t: "suggest", services: [...new Set(input.data.services)], summary: input.data.summary });
+              if (input.success) send({ t: "suggest", services: [...new Set(input.data.services)], summary: cleanSummary(input.data.summary) });
             }
           }
         }

@@ -33,6 +33,17 @@ const suggestFunction = {
   },
 };
 
+/** Google's own content filters, on top of our guardrails (lib/chat/guardrails.ts). */
+export const GEMINI_SAFETY_SETTINGS = [
+  "HARM_CATEGORY_HARASSMENT",
+  "HARM_CATEGORY_HATE_SPEECH",
+  "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+  "HARM_CATEGORY_DANGEROUS_CONTENT",
+].map((category) => ({ category, threshold: "BLOCK_MEDIUM_AND_ABOVE" }));
+
+/** Finish reasons meaning Google withheld the reply for safety or policy reasons. */
+const BLOCKED_FINISH = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY"]);
+
 export async function geminiReply(opts: {
   apiKey: string;
   model: string;
@@ -53,6 +64,7 @@ export async function geminiReply(opts: {
         contents: opts.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
         tools: [{ functionDeclarations: [suggestFunction] }],
         toolConfig: { functionCallingConfig: { mode: "AUTO" } },
+        safetySettings: GEMINI_SAFETY_SETTINGS,
         generationConfig: { maxOutputTokens: opts.maxTokens, temperature: 0.4 },
       }),
       signal: opts.signal ?? AbortSignal.timeout(30_000),
@@ -74,8 +86,12 @@ export async function geminiReply(opts: {
       content?: { parts?: { text?: string; thought?: boolean; functionCall?: { name?: string; args?: unknown } }[] };
     }[];
     usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+    promptFeedback?: { blockReason?: string };
   };
   const data = (await res.json().catch(() => null)) as GenerateResponse | null;
+  if (data?.promptFeedback?.blockReason) return { ok: false, reason: "blocked" };
+  const finish = data?.candidates?.[0]?.finishReason;
+  if (finish && BLOCKED_FINISH.has(finish)) return { ok: false, reason: "blocked" };
   const parts = data?.candidates?.[0]?.content?.parts;
   if (!parts) return { ok: false, reason: "unavailable" };
 

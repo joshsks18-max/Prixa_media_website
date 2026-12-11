@@ -150,7 +150,17 @@ describe("Gemini provider (mocked, never calls the real API)", async () => {
     expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(429, { error: { status: "RESOURCE_EXHAUSTED" } }) })).toEqual({ ok: false, reason: "quota" });
     expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(400, { error: { details: [{ reason: "API_KEY_INVALID" }] } }) })).toEqual({ ok: false, reason: "quota" });
     expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(500, {}) })).toEqual({ ok: false, reason: "unavailable" });
-    expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(200, { candidates: [{ finishReason: "SAFETY" }] }) })).toEqual({ ok: false, reason: "unavailable" });
+    expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(200, { candidates: [{ finishReason: "SAFETY" }] }) })).toEqual({ ok: false, reason: "blocked" });
+    expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(200, { promptFeedback: { blockReason: "PROHIBITED_CONTENT" } }) })).toEqual({ ok: false, reason: "blocked" });
+    expect(await geminiReply({ ...gbase, messages: msgs, fetchImpl: fakeFetch(200, { candidates: [{ finishReason: "STOP" }] }) })).toEqual({ ok: false, reason: "unavailable" });
+  });
+
+  it("asks Google to apply its safety filters", async () => {
+    const f = fakeFetch(200, { candidates: [{ content: { parts: [{ text: "Hi" }] } }] });
+    await geminiReply({ ...gbase, messages: msgs, fetchImpl: f });
+    const sent = JSON.parse(String((f.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(sent.safetySettings).toHaveLength(4);
+    expect(sent.safetySettings.every((s: { threshold: string }) => s.threshold === "BLOCK_MEDIUM_AND_ABOVE")).toBe(true);
   });
 
   it("is chosen first when its key is set", () => {

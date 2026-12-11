@@ -22,7 +22,7 @@ export type GroqResult =
       suggestion: { services: string[]; summary: string } | null;
       usage: { input: number; output: number };
     }
-  | { ok: false; reason: "quota" | "unavailable" };
+  | { ok: false; reason: "quota" | "unavailable" | "blocked" };
 
 const suggestTool = {
   type: "function",
@@ -95,6 +95,7 @@ export async function groqReply(opts: {
   };
   const data = (await res.json().catch(() => null)) as Completion | null;
   const choice = data?.choices?.[0];
+  if (choice?.finish_reason === "content_filter") return { ok: false, reason: "blocked" };
   if (!choice?.message) return { ok: false, reason: "unavailable" };
 
   let suggestion: { services: string[]; summary: string } | null = null;

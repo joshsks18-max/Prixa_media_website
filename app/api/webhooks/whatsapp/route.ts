@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { flags, serverEnv } from "@/lib/server-env";
 import { verifyMetaSignature } from "@/lib/comm/whatsapp";
 import { safeEqual } from "@/lib/security/secret";
+import { readBodyCapped } from "@/lib/security/body";
 
 /** Meta webhook verification handshake. */
 export async function GET(request: Request) {
@@ -18,7 +19,8 @@ type InboundMessage = { from: string; type: string; text?: { body?: string } };
 
 /** Delivery status updates and inbound replies. Signature-verified with the app secret. */
 export async function POST(request: Request) {
-  const raw = await request.text();
+  const raw = await readBodyCapped(request, 512 * 1024);
+  if (raw === null) return new Response("Payload too large", { status: 413 });
   const env = serverEnv();
   if (!env.WHATSAPP_APP_SECRET || !verifyMetaSignature(raw, request.headers.get("x-hub-signature-256"), env.WHATSAPP_APP_SECRET)) {
     return new Response("Invalid signature", { status: 401 });
