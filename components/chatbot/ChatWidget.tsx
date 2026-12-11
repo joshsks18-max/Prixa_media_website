@@ -60,7 +60,7 @@ export function ChatWidget({ aiEnabled, onClose }: { aiEnabled: boolean; onClose
       initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-2 bottom-[84px] z-[55] flex max-h-[min(640px,calc(100dvh-110px))] flex-col overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-[0_30px_80px_-30px_hsl(var(--shadow-color)/0.55)] sm:inset-x-auto sm:right-4 sm:w-[400px] lg:bottom-24 lg:right-6"
+      className="fixed inset-x-2 bottom-[calc(84px+var(--dock-offset,0px))] z-[55] flex max-h-[min(640px,calc(100dvh-110px-var(--dock-offset,0px)))] flex-col overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-[0_30px_80px_-30px_hsl(var(--shadow-color)/0.55)] sm:inset-x-auto sm:right-4 sm:w-[400px] lg:bottom-[calc(96px+var(--dock-offset,0px))] lg:right-6"
     >
       <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div>

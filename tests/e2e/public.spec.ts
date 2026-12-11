@@ -138,3 +138,31 @@ test("the guided assistant answers common questions from the FAQ", async ({ page
   await chat.getByRole("button", { name: "Start over" }).click();
   await expect(chat.getByRole("button", { name: "I'd like to talk to a person" })).toBeVisible();
 });
+
+test("contact buttons move clear of a host badge in the bottom-right corner", async ({ page }) => {
+  await page.goto("/");
+  // Stand-in for Netlify's free-plan "Powered by Netlify" badge: a fixed iframe in the corner.
+  await page.evaluate(() => {
+    const f = document.createElement("iframe");
+    f.id = "nl-badge-frame";
+    f.style.cssText = "position:fixed;bottom:0;right:0;width:216px;height:56px;border:0;z-index:2147483645;";
+    document.body.appendChild(f);
+  });
+  const mobile = (page.viewportSize()?.width ?? 1280) < 1024;
+  if (mobile) await page.mouse.wheel(0, 800);
+  const launcher = mobile
+    ? page.getByRole("button", { name: "Open service guide" })
+    : page.getByRole("button", { name: /Find the right service/ });
+  await page.waitForTimeout(500);
+  const badge = (await page.locator("#nl-badge-frame").boundingBox())!;
+  const b = (await launcher.boundingBox())!;
+  expect(b.y + b.height).toBeLessThanOrEqual(badge.y);
+  await launcher.click();
+  await expect(page.getByRole("dialog", { name: "Prixa Guide" })).toBeVisible();
+
+  // When the badge goes away (a visitor hides it), the controls drop back down.
+  await page.evaluate(() => document.getElementById("nl-badge-frame")?.remove());
+  await page.waitForTimeout(500);
+  const after = (await launcher.boundingBox())!;
+  expect(after.y).toBeGreaterThan(b.y);
+});
