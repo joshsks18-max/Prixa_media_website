@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { clientIp, hashIdentifier, isSameOrigin } from "@/lib/security/request";
 import { dbRateLimit, memoryRateLimit } from "@/lib/security/rate-limit";
 import { buildSystemPrompt } from "@/lib/chat/prompt";
+import { GROQ_DEFAULT_MODEL, groqReply } from "@/lib/chat/groq";
+import { GEMINI_DEFAULT_MODEL, geminiReply } from "@/lib/chat/gemini";
 import { chatRequestSchema, serviceIds, suggestInputSchema } from "@/lib/chat/schema";
 
 const SYSTEM = buildSystemPrompt();
@@ -32,6 +34,7 @@ function json(body: Record<string, unknown>, status: number) {
 export async function POST(request: Request) {
   const f = flags();
   const env = serverEnv();
+  // "disabled" tells the browser to switch the visitor to the guided questions.
   if (!f.aiChatbot) return json({ error: "The AI assistant is switched off. Please use the guided questions or WhatsApp us.", code: "disabled" }, 503);
   if (!isSameOrigin(request.headers)) return json({ error: "Request blocked." }, 403);
 
@@ -61,10 +64,37 @@ export async function POST(request: Request) {
     const okDaily = await dbRateLimit(db, "ai_daily", `all:${today}`, 86_400, env.AI_DAILY_REQUEST_LIMIT);
     const okIp = await dbRateLimit(db, "ai_ip", ipHash, 3600, 40);
     if (!okDaily || !okIp) {
-      return json({ error: "The assistant has reached today's limit. Please WhatsApp or call us instead.", code: "limit" }, 429);
+      return json({ error: "The assistant has reached today's limit. Please WhatsApp or call us instead.", code: okDaily ? "limit" : "disabled" }, 429);
     }
   } else if (!memoryRateLimit("chat:daily", env.AI_DAILY_REQUEST_LIMIT, 86_400_000)) {
-    return json({ error: "The assistant has reached today's limit. Please WhatsApp or call us instead.", code: "limit" }, 429);
+    return json({ error: "The assistant has reached today's limit. Please WhatsApp or call us instead.", code: "disabled" }, 429);
+  }
+
+  if (f.aiProvider === "gemini" || f.aiProvider === "groq") {
+    const common = {
+      system: SYSTEM,
+      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      maxTokens: env.AI_MAX_OUTPUT_TOKENS,
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
+    };
+    const result =
+      f.aiProvider === "gemini"
+        ? await geminiReply({ ...common, apiKey: env.GEMINI_API_KEY!, model: env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL })
+        : await groqReply({ ...common, apiKey: env.GROQ_API_KEY!, model: env.GROQ_MODEL || GROQ_DEFAULT_MODEL });
+    if (!result.ok) {
+      // Free-plan limit reached or the key stopped working: the browser switches to the guided questions.
+      return json(
+        { error: "The AI assistant is resting for now, so here are our guided questions instead.", code: result.reason === "quota" ? "fallback" : "unavailable" },
+        503,
+      );
+    }
+    const lines = [JSON.stringify({ t: "text", v: result.text })];
+    if (result.suggestion) lines.push(JSON.stringify({ t: "suggest", ...result.suggestion }));
+    if (userTurns >= env.AI_MAX_MESSAGES_PER_SESSION) lines.push(JSON.stringify({ t: "limit" }));
+    if (db) await recordUsage(db, hashIdentifier(`chat:${sessionId}`), result.usage);
+    return new Response(lines.join("\n") + "\n", {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+    });
   }
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 45_000 });
@@ -111,20 +141,7 @@ export async function POST(request: Request) {
 
         // Usage accounting only: we never store chat content.
         if (db) {
-          const { data: existing } = await db.from("chatbot_sessions").select("id, message_count, input_tokens, output_tokens").eq("session_hash", sessionHash).maybeSingle();
-          const usage = { input: final.usage.input_tokens ?? 0, output: final.usage.output_tokens ?? 0 };
-          if (existing) {
-            await db
-              .from("chatbot_sessions")
-              .update({
-                message_count: existing.message_count + 1,
-                input_tokens: existing.input_tokens + usage.input,
-                output_tokens: existing.output_tokens + usage.output,
-              })
-              .eq("id", existing.id);
-          } else {
-            await db.from("chatbot_sessions").insert({ session_hash: sessionHash, message_count: 1, input_tokens: usage.input, output_tokens: usage.output });
-          }
+          await recordUsage(db, sessionHash, { input: final.usage.input_tokens ?? 0, output: final.usage.output_tokens ?? 0 });
         }
       } catch (err) {
         const message =
@@ -143,4 +160,25 @@ export async function POST(request: Request) {
   return new Response(body, {
     headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
   });
+}
+
+/** Usage accounting only: we never store chat content. */
+async function recordUsage(db: NonNullable<ReturnType<typeof supabaseAdmin>>, sessionHash: string, usage: { input: number; output: number }) {
+  const { data: existing } = await db
+    .from("chatbot_sessions")
+    .select("id, message_count, input_tokens, output_tokens")
+    .eq("session_hash", sessionHash)
+    .maybeSingle();
+  if (existing) {
+    await db
+      .from("chatbot_sessions")
+      .update({
+        message_count: existing.message_count + 1,
+        input_tokens: existing.input_tokens + usage.input,
+        output_tokens: existing.output_tokens + usage.output,
+      })
+      .eq("id", existing.id);
+  } else {
+    await db.from("chatbot_sessions").insert({ session_hash: sessionHash, message_count: 1, input_tokens: usage.input, output_tokens: usage.output });
+  }
 }
