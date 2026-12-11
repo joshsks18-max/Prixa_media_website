@@ -2,8 +2,15 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { brand } from "@/config/brand";
 
-/** Best-effort client IP from proxy headers. Never stored raw — only hashed. */
+/**
+ * Best-effort client IP from proxy headers. Never stored raw — only hashed.
+ * Netlify sets x-nf-client-connection-ip itself, so a visitor cannot fake it. The first X-Forwarded-For entry
+ * can be written by the visitor, so it is only a fallback (local dev and other hosts); trusting it first would
+ * let a bot dodge the per-visitor limits on the enquiry form, login and AI chat by sending a new value each time.
+ */
 export function clientIp(headers: Headers): string {
+  const platform = headers.get("x-nf-client-connection-ip");
+  if (platform) return platform.trim();
   const xff = headers.get("x-forwarded-for");
   if (xff) return xff.split(",")[0]!.trim();
   return headers.get("x-real-ip") || headers.get("cf-connecting-ip") || "unknown";
