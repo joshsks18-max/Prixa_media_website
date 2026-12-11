@@ -1,8 +1,35 @@
 # Deployment
 
-Nothing is deployed yet. **Host chosen by the owner on 2026-12-10: Netlify Free.** `netlify.toml` holds the build settings. Do not turn on any paid service without approval.
+**Host from 2026-12-11: Cloudflare Workers Free** (the owner moved off Netlify Free after its monthly build credits ran out). `netlify.toml` stays so the old Netlify site keeps working as a fallback until the move is finished. Do not turn on any paid service without approval.
 
-Netlify steps: sign in at app.netlify.com with GitHub → Add new project → Import from GitHub → `Prixa_media_website` → branch `build/website` (or `main` once merged) → add the environment variables → Deploy. Netlify gives a free `*.netlify.app` address first; add `prixamedia.digital` under Domain management when ready.
+## Cloudflare (current host)
+
+The site runs on Cloudflare Workers through the OpenNext adapter (`@opennextjs/cloudflare`). Files: `wrangler.jsonc` (Worker settings), `open-next.config.ts` (cache settings), `public/_headers` (long cache for build files).
+
+Free plan facts checked 2026-12-11: commercial use allowed; 100,000 requests a day; 10 ms CPU per request; 3 MiB compressed Worker (this site: about 2.3 MiB); 3,000 build minutes a month; next/image uses Cloudflare Images (5,000 free a month, never billed on Free).
+
+Choices made to fit Cloudflare Free:
+- **Cache Components is off.** OpenNext does not fully support it yet (opennextjs-cloudflare PR #1318). Pages are classic static or dynamic routes; Insights and the sitemap render on each request so new articles appear at once.
+- **Read-only page cache** (static assets): prerendered pages are served from files made at build time, so no KV/R2 storage is needed. Nothing uses time-based revalidation.
+- **Share image is a file** (`app/opengraph-image.png`) instead of being drawn by code, which keeps the Worker under 3 MiB.
+- **Visitor IP:** `HOSTING_PLATFORM=cloudflare` (in `wrangler.jsonc`) makes rate limits use `CF-Connecting-IP`.
+- `proxy.ts` runs as OpenNext's experimental Node middleware. Every admin page checks the admin again, so it is not the only guard.
+
+### Setting up (owner, once)
+1. Sign up free at dash.cloudflare.com.
+2. **Workers & Pages → Create → Import a repository** → connect GitHub → pick `Prixa_media_website`, branch `main`.
+3. Project name `prixa-media`. Build command `npm run cf:build`. Deploy command `npx opennextjs-cloudflare deploy`.
+4. Under **Build variables and secrets** add every environment variable (pages are built with them). After the first deploy, add the same ones again under the Worker's **Settings → Variables and Secrets**, each as type **Secret**, so the running site has them too.
+5. Test on the `prixa-media.<account>.workers.dev` address before any DNS change.
+
+Every push to `main` then builds and deploys. Variable changes need a new deploy (push a commit or **Deployments → Retry/Redeploy**).
+
+### Moving the domain (later, confirm each step with the owner)
+A Worker can only use a custom domain whose DNS is on Cloudflare. Add `prixamedia.digital` to Cloudflare (Free), check every imported record against Hostinger (keep the Resend records under `mail.` and the root null-MX/SPF/DMARC exactly), switch the nameservers at Hostinger, then add the domain under the Worker's **Settings → Domains & Routes**. Afterwards set `workers_dev` off (or redirect it) so there is one public address.
+
+## Netlify (previous host, fallback)
+
+Netlify Free gives 300 credits a month; each production deploy costs 15. `netlify.toml` redirects `prixamedia.netlify.app` to the real domain.
 
 ## 1. Choose a host
 

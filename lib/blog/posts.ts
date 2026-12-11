@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import { supabasePublic } from "@/lib/supabase/public";
 
 export type PostSummary = {
@@ -40,9 +40,6 @@ function toPost(r: Row): Post {
 
 /** Published posts, newest first. RLS only exposes published posts whose publish date has passed. */
 export async function getPublishedPosts(): Promise<PostSummary[]> {
-  "use cache";
-  cacheTag("blog");
-  cacheLife("hours");
   const db = supabasePublic();
   if (!db) return [];
   const { data, error } = await db
@@ -60,10 +57,8 @@ export async function getPublishedPosts(): Promise<PostSummary[]> {
   });
 }
 
-export async function getPostBySlug(slug: string): Promise<Post | null> {
-  "use cache";
-  cacheTag("blog", `blog:${slug}`);
-  cacheLife("hours");
+/** cache(): the page and its metadata share one database read per request. */
+export const getPostBySlug = cache(async function getPostBySlug(slug: string): Promise<Post | null> {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null;
   const db = supabasePublic();
   if (!db) return null;
@@ -75,12 +70,9 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
     .lte("published_at", new Date().toISOString())
     .maybeSingle();
   return data ? toPost(data as unknown as Row) : null;
-}
+});
 
 export async function getCategories(): Promise<{ slug: string; name: string }[]> {
-  "use cache";
-  cacheTag("blog");
-  cacheLife("days");
   const db = supabasePublic();
   if (!db) return [];
   const { data } = await db.from("blog_categories").select("slug, name").order("name");

@@ -4,6 +4,9 @@ import { ConsultationBand } from "@/components/sections/ConsultationBand";
 import { InsightsBrowser } from "@/components/blog/InsightsBrowser";
 import { getCategories, getPublishedPosts } from "@/lib/blog/posts";
 
+/** Rendered on each request so newly published articles appear straight away on every host. */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Insights: Growth Ideas for Tamil Nadu Businesses",
   description:

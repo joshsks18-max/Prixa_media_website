@@ -1,0 +1,17 @@
+// Cloudflare Workers settings for the website (built with OpenNext). See docs/DEPLOYMENT.md, "Cloudflare".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "prixa-media",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // next/image resizing through Cloudflare Images: 5,000 free images a month, never billed on the Free plan.
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "prixa-media" }],
+  "observability": { "enabled": true },
+  // Plain settings (not secrets). Secrets and keys are added in the Cloudflare dashboard, never here.
+  "vars": { "HOSTING_PLATFORM": "cloudflare" },
+  // Keep the settings added in the dashboard when a new version is deployed.
+  "keep_vars": true
+}
