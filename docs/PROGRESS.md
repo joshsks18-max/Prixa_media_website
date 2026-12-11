@@ -39,6 +39,7 @@ Branch `build/website`. Last updated 2026-12-10.
 ## After launch
 
 - 2026-12-11: After a successful submit the enquiry form clears itself and the visitor goes to the thank-you page (the owner preferred this to an in-page message), so the same visitor can send another enquiry. "Complete Business Growth Solution" and "Not Sure Yet" are chosen on their own: picking one clears and locks the four services, and the API rejects any other combination.
+- 2026-12-11: Free guided website assistant ("Prixa Guide", not AI, ₹0). It asks business type, main challenge and goal one at a time with buttons, recommends services from `config/services.ts` (logic and all copy in `config/chat-guide.ts`), answers common questions from `config/faq.ts`, and offers a callback form with explicit consent that saves a CRM lead (source Chatbot) through `/api/enquiry` with the same validation, rate limit, honeypot, timing check and Turnstile as the enquiry form. Turning `ENABLE_AI_CHATBOT` on later swaps it for the AI chat. Unit tests for every answer combination and E2E on desktop and mobile, including the lead reaching the CRM.
 
 ## Next
 

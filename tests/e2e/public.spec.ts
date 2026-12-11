@@ -92,3 +92,49 @@ test("the last two service options are chosen on their own", async ({ page }) =>
   await box("Complete Business Growth Solution").uncheck();
   await expect(box("Web Development")).toBeEnabled();
 });
+
+test("the guided assistant asks one question at a time and recommends a service", async ({ page }) => {
+  await page.goto("/");
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await page.mouse.wheel(0, 800);
+    await page.getByRole("button", { name: "Open service guide" }).click();
+  } else {
+    await page.getByRole("button", { name: /Find the right service/ }).click();
+  }
+  const chat = page.getByRole("dialog", { name: "Prixa Guide" });
+  await expect(chat.getByText("Guided questions, not an AI assistant.")).toBeVisible();
+  await chat.getByRole("button", { name: "Help me find the right service" }).click();
+  await chat.getByRole("button", { name: "Doctor, clinic or healthcare" }).click();
+  // Back returns to the previous question with the earlier answer still marked.
+  await chat.getByRole("button", { name: "Back" }).click();
+  await expect(chat.getByRole("button", { name: "Doctor, clinic or healthcare" })).toHaveAttribute("aria-pressed", "true");
+  await chat.getByRole("button", { name: "Doctor, clinic or healthcare" }).click();
+  await chat.getByRole("button", { name: "Not enough people know about my business" }).click();
+  await chat.getByRole("button", { name: "Be recognised and trusted in my field" }).click();
+  await expect(chat.getByRole("link", { name: "Explore Personal Branding" })).toBeVisible();
+  await expect(chat.getByText(/not a quote/)).toBeVisible();
+  await expect(chat).not.toContainText(/₹|guarantee/i);
+  await chat.getByRole("button", { name: "Yes, request a free callback" }).click();
+  await expect(chat.getByLabel("Full name")).toBeFocused();
+
+  // The panel never covers the mobile bar's controls.
+  const box = await chat.boundingBox();
+  const vh = page.viewportSize()!.height;
+  expect(box!.y + box!.height).toBeLessThanOrEqual(vh - 70);
+});
+
+test("the guided assistant answers common questions from the FAQ", async ({ page }) => {
+  await page.goto("/");
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await page.mouse.wheel(0, 800);
+    await page.getByRole("button", { name: "Open service guide" }).click();
+  } else {
+    await page.getByRole("button", { name: /Find the right service/ }).click();
+  }
+  const chat = page.getByRole("dialog", { name: "Prixa Guide" });
+  await chat.getByRole("button", { name: "I have a quick question" }).click();
+  await chat.getByRole("button", { name: "How much do your services cost?" }).click();
+  await expect(chat.getByText(/custom quotation/)).toBeVisible();
+  await chat.getByRole("button", { name: "Start over" }).click();
+  await expect(chat.getByRole("button", { name: "I'd like to talk to a person" })).toBeVisible();
+});
