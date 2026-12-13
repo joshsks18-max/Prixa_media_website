@@ -19,7 +19,8 @@ const ChatWidget = dynamic(
 
 /**
  * Global contact features in one component so nothing overlaps:
- * - Desktop: floating cluster bottom-right (assistant, WhatsApp, call, email).
+ * - Desktop: just the assistant robot, bottom-right (WhatsApp, call and email live in the header,
+ *   footer, contact page and inside the chat panel).
  * - Mobile: one sticky bottom bar (consultation CTA, WhatsApp, call, assistant).
  * The chat panel opens above whichever control launched it.
  * When the host adds a "Powered by" badge in the bottom-right corner (Netlify's free plan does),
@@ -60,36 +61,8 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
       {/* Desktop cluster */}
       <div
         className="fixed bottom-[calc(24px+var(--dock-offset,0px))] right-6 z-40 hidden flex-col items-center gap-3 lg:flex"
-        aria-label="Contact options"
+        aria-label="Assistant"
       >
-        {/* While the panel is open these sit behind it, and the panel has its own contact options. */}
-        {!chatOpen && (
-          <>
-            <FloatingLink
-              href={brand.email.href}
-              label={`Email ${brand.email.address}`}
-              onClick={() => track("email_click", { location: "dock" })}
-            >
-              <Icon name="mail" size={19} />
-            </FloatingLink>
-            <FloatingLink
-              href={brand.phone.href}
-              label={`Call ${brand.phone.display}`}
-              onClick={() => track("phone_click", { location: "dock" })}
-            >
-              <Icon name="phone" size={19} />
-            </FloatingLink>
-            <FloatingLink
-              href={whatsappHref()}
-              external
-              label="Chat with Prixa Media on WhatsApp"
-              className="border-transparent bg-[#1f7a4a] text-white hover:bg-[#186a3f]"
-              onClick={() => track("whatsapp_click", { location: "dock" })}
-            >
-              <WhatsAppGlyph size={22} />
-            </FloatingLink>
-          </>
-        )}
         <div className="relative">
           {greeting && !chatOpen && (
             <Greeting text={greetingText} onOpen={openChat} onDismiss={dismissGreeting} className="absolute bottom-1/2 right-full mr-3 w-64 translate-y-1/2" />
@@ -180,38 +153,6 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
         <ChatWidget aiEnabled={aiEnabled} onClose={() => setChatOpen(false)} />
       )}
     </>
-  );
-}
-
-function FloatingLink({
-  href,
-  label,
-  external,
-  className = "",
-  children,
-  onClick,
-}: {
-  href: string;
-  label: string;
-  external?: boolean;
-  className?: string;
-  children: React.ReactNode;
-  onClick?: () => void;
-}) {
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex size-12 items-center justify-center rounded-full border shadow-[0_10px_30px_-18px_hsl(var(--shadow-color)/0.6)] transition-colors ${
-        className ||
-        "border-line bg-surface text-ink hover:border-primary hover:text-primary"
-      }`}
-    >
-      {children}
-    </a>
   );
 }
 
