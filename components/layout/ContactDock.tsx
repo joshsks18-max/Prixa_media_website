@@ -8,7 +8,7 @@ import { brand, whatsappHref } from "@/config/brand";
 import { consultationCta } from "@/config/navigation";
 import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics/events";
-import { AssistantOrb } from "@/components/chatbot/AssistantOrb";
+import { AssistantRobot } from "@/components/chatbot/AssistantRobot";
 
 const ChatWidget = dynamic(
   () => import("@/components/chatbot/ChatWidget").then((m) => m.ChatWidget),
@@ -59,7 +59,7 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
     <>
       {/* Desktop cluster */}
       <div
-        className="fixed bottom-[calc(24px+var(--dock-offset,0px))] right-6 z-40 hidden flex-col items-end gap-3 lg:flex"
+        className="fixed bottom-[calc(24px+var(--dock-offset,0px))] right-6 z-40 hidden flex-col items-center gap-3 lg:flex"
         aria-label="Contact options"
       >
         {/* While the panel is open these sit behind it, and the panel has its own contact options. */}
@@ -99,13 +99,11 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
             onClick={openChat}
             aria-haspopup="dialog"
             aria-expanded={chatOpen}
-            className={`assistant-launcher group relative inline-flex h-14 items-center gap-2.5 rounded-full bg-primary pl-2.5 pr-5 font-semibold text-on-primary shadow-[0_16px_40px_-16px_var(--primary)] transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_20px_44px_-14px_var(--primary)] ${fresh ? "assistant-ping" : ""}`}
+            aria-label={assistantLabel}
+            title={aiEnabled ? "Ask Prixa AI" : "Find the right service"}
+            className={`assistant-launcher group relative inline-flex size-16 items-center justify-center rounded-full border border-[#ff7a00]/50 bg-[#0e1424] shadow-[0_16px_40px_-16px_rgba(255,122,0,0.75)] transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#ff7a00] hover:bg-[#161e33] hover:shadow-[0_20px_44px_-14px_rgba(255,122,0,0.8)] focus-visible:outline-[#ff7a00] ${fresh ? "assistant-ping" : ""}`}
           >
-            <span className="rounded-full bg-white/15 p-1">
-              <AssistantOrb size={32} />
-            </span>
-            <span>{aiEnabled ? "Ask Prixa AI" : "Find the right service"}</span>
-            <span className="sr-only">{assistantLabel}</span>
+            <AssistantRobot size={56} />
           </button>
         </div>
       </div>
@@ -161,9 +159,9 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
               aria-label={assistantLabel}
               aria-haspopup="dialog"
               aria-expanded={chatOpen}
-              className={`assistant-launcher relative inline-flex size-12 items-center justify-center rounded-full border border-primary/30 bg-accent-bg ${fresh ? "assistant-ping" : ""}`}
+              className={`assistant-launcher relative inline-flex size-12 items-center justify-center rounded-full border border-[#ff7a00]/60 bg-[#0e1424] shadow-[0_8px_22px_-12px_rgba(255,122,0,0.8)] ${fresh ? "assistant-ping" : ""}`}
             >
-              <AssistantOrb size={30} />
+              <AssistantRobot size={42} />
             </button>
           </div>
         </div>

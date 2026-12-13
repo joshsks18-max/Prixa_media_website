@@ -52,7 +52,7 @@ test("a visitor submits the enquiry form and sees their reference", async ({ pag
 
 test("a visitor leaves their details through the guided assistant", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Find the right service/ }).click();
+  await page.getByRole("button", { name: "Open service guide" }).click();
   const chat = page.getByRole("dialog", { name: "Prixa Guide" });
   await chat.getByRole("button", { name: "Help me find the right service" }).click();
   await chat.getByRole("button", { name: "Startup" }).click();
