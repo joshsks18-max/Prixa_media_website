@@ -4,9 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { brand, whatsappHref } from "@/config/brand";
 import { consultationCta } from "@/config/navigation";
-import { Icon, WhatsAppGlyph } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { track } from "@/lib/analytics/events";
 import { AssistantRobot } from "@/components/chatbot/AssistantRobot";
 
@@ -21,7 +20,7 @@ const ChatWidget = dynamic(
  * Global contact features in one component so nothing overlaps:
  * - Desktop: just the assistant robot, bottom-right (WhatsApp, call and email live in the header,
  *   footer, contact page and inside the chat panel).
- * - Mobile: one sticky bottom bar (consultation CTA, WhatsApp, call, assistant).
+ * - Mobile: one sticky bottom bar (consultation CTA and the assistant robot).
  * The chat panel opens above whichever control launched it.
  * When the host adds a "Powered by" badge in the bottom-right corner (Netlify's free plan does),
  * everything moves up so the badge never covers our buttons. See useHostBadgeOffset.
@@ -109,23 +108,6 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
           <div
             className={`flex gap-2 ${hideCta ? "w-full justify-center" : ""}`}
           >
-            <BarIcon
-              href={whatsappHref()}
-              external
-              label="WhatsApp"
-              onClick={() =>
-                track("whatsapp_click", { location: "mobile_bar" })
-              }
-            >
-              <WhatsAppGlyph size={21} />
-            </BarIcon>
-            <BarIcon
-              href={brand.phone.href}
-              label="Call"
-              onClick={() => track("phone_click", { location: "mobile_bar" })}
-            >
-              <Icon name="phone" size={20} />
-            </BarIcon>
             <button
               type="button"
               onClick={openChat}
@@ -153,32 +135,6 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
         <ChatWidget aiEnabled={aiEnabled} onClose={() => setChatOpen(false)} />
       )}
     </>
-  );
-}
-
-function BarIcon({
-  href,
-  label,
-  external,
-  children,
-  onClick,
-}: {
-  href: string;
-  label: string;
-  external?: boolean;
-  children: React.ReactNode;
-  onClick?: () => void;
-}) {
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      onClick={onClick}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="inline-flex size-12 items-center justify-center rounded-full border border-line text-ink"
-    >
-      {children}
-    </a>
   );
 }
 
