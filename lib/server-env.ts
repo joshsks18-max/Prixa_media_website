@@ -5,7 +5,8 @@ import { publicEnv } from "./env";
 const bool = z
   .string()
   .optional()
-  .transform((v) => v === "true" || v === "1");
+  // Trimmed and case-insensitive: values pasted into a host dashboard can carry stray spaces or newlines.
+  .transform((v) => ["true", "1"].includes((v ?? "").trim().toLowerCase()));
 const opt = z
   .string()
   .optional()
