@@ -25,7 +25,8 @@ const ChatWidget = dynamic(
  * When the host adds a "Powered by" badge in the bottom-right corner (Netlify's free plan does),
  * everything moves up so the badge never covers our buttons. See useHostBadgeOffset.
  */
-export function ContactDock({ aiEnabled }: { aiEnabled: boolean }) {
+export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) {
+  const aiEnabled = useAiEnabled(builtWithAi);
   const pathname = usePathname() || "/";
   const [chatOpen, setChatOpen] = useState(false);
   const [showBar, setShowBar] = useState(false);
@@ -359,4 +360,25 @@ function useHostBadgeOffset() {
       root.style.removeProperty("--dock-offset");
     };
   }, []);
+}
+
+/**
+ * The page may have been built before the AI setting was switched on (or off) in the host's settings.
+ * Ask the server once on load so the launcher matches what the chat API will actually do.
+ */
+function useAiEnabled(builtWithAi: boolean) {
+  const [enabled, setEnabled] = useState(builtWithAi);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/chat", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ai?: unknown } | null) => {
+        if (!cancelled && d && typeof d.ai === "boolean") setEnabled(d.ai);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return enabled;
 }
