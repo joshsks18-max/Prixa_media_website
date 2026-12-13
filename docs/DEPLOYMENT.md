@@ -18,9 +18,9 @@ Choices made to fit Cloudflare Free:
 ### Setting up (owner, once)
 1. Sign up free at dash.cloudflare.com.
 2. **Workers & Pages → Create → Import a repository** → connect GitHub → pick `Prixa_media_website`, branch `main`.
-3. Project name `prixa-media`. Build command `npm run cf:build`. Deploy command `npx opennextjs-cloudflare deploy`.
+3. Worker name `prixa-media-website` (must match `name` in wrangler.jsonc). Build command `npm run cf:build`. Deploy command `npx opennextjs-cloudflare deploy`.
 4. Under **Build variables and secrets** add every environment variable (pages are built with them). After the first deploy, add the same ones again under the Worker's **Settings → Variables and Secrets**, each as type **Secret**, so the running site has them too.
-5. Test on the `prixa-media.<account>.workers.dev` address before any DNS change.
+5. Test on the `prixa-media-website.<account>.workers.dev` address before any DNS change.
 
 Every push to `main` then builds and deploys. Variable changes need a new deploy (push a commit or **Deployments → Retry/Redeploy**).
 
