@@ -9,13 +9,8 @@ import { getPostBySlug, getPublishedPosts } from "@/lib/blog/posts";
 import { renderMarkdown } from "@/lib/blog/markdown";
 import { JsonLd, articleJsonLd } from "@/lib/seo/jsonld";
 
-const PLACEHOLDER = "__none__";
-
-export async function generateStaticParams() {
-  const posts = await getPublishedPosts();
-  // Cache Components needs at least one param at build time; the placeholder resolves to a 404.
-  return posts.length ? posts.slice(0, 50).map((p) => ({ slug: p.slug })) : [{ slug: PLACEHOLDER }];
-}
+/** Rendered on each request so newly published articles appear straight away on every host. */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/insights/[slug]">): Promise<Metadata> {
   const { slug } = await params;

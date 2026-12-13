@@ -44,3 +44,6 @@ next-env.d.ts
 /playwright-report/
 /tests/.pgdata/
 /scripts/local-stack/.cache/
+/.open-next/
+/.wrangler/
+.dev.vars*

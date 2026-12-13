@@ -9,8 +9,6 @@ import { NotConfigured } from "@/components/admin/ui";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 
-export const instant = false;
-
 async function Account() {
   const admin = await getAdmin();
   if (!admin) redirect("/admin/login");

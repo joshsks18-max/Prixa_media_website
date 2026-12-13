@@ -6,8 +6,9 @@ import { createServerClient } from "@supabase/ssr";
  * Real authorisation (admin allow-list) is enforced again in every admin page, action and route via requireAdmin().
  */
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Trimmed: a value pasted into a host dashboard can carry a stray newline.
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   const isLogin = request.nextUrl.pathname === "/admin/login";
 
   let response = NextResponse.next({ request });

@@ -3,6 +3,9 @@ import { brand } from "@/config/brand";
 import { services } from "@/config/services";
 import { getPublishedPosts } from "@/lib/blog/posts";
 
+/** Rendered on each request so newly published articles appear straight away on every host. */
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = brand.siteUrl;
   const staticPaths: { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
