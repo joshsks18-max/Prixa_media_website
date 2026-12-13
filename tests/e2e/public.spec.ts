@@ -99,7 +99,7 @@ test("the guided assistant asks one question at a time and recommends a service"
     await page.mouse.wheel(0, 800);
     await page.getByRole("button", { name: "Open service guide" }).click();
   } else {
-    await page.getByRole("button", { name: /Find the right service/ }).click();
+    await page.getByRole("button", { name: "Open service guide" }).click();
   }
   const chat = page.getByRole("dialog", { name: "Prixa Guide" });
   await expect(chat.getByText("Guided questions, not an AI assistant.")).toBeVisible();
@@ -129,7 +129,7 @@ test("the guided assistant answers common questions from the FAQ", async ({ page
     await page.mouse.wheel(0, 800);
     await page.getByRole("button", { name: "Open service guide" }).click();
   } else {
-    await page.getByRole("button", { name: /Find the right service/ }).click();
+    await page.getByRole("button", { name: "Open service guide" }).click();
   }
   const chat = page.getByRole("dialog", { name: "Prixa Guide" });
   await chat.getByRole("button", { name: "I have a quick question" }).click();
@@ -152,7 +152,7 @@ test("contact buttons move clear of a host badge in the bottom-right corner", as
   if (mobile) await page.mouse.wheel(0, 800);
   const launcher = mobile
     ? page.getByRole("button", { name: "Open service guide" })
-    : page.getByRole("button", { name: /Find the right service/ });
+    : page.getByRole("button", { name: "Open service guide" });
   await page.waitForTimeout(500);
   const badge = (await page.locator("#nl-badge-frame").boundingBox())!;
   const b = (await launcher.boundingBox())!;

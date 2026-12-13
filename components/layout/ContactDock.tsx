@@ -59,7 +59,7 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
     <>
       {/* Desktop cluster */}
       <div
-        className="fixed bottom-[calc(24px+var(--dock-offset,0px))] right-6 z-40 hidden flex-col items-end gap-3 lg:flex"
+        className="fixed bottom-[calc(24px+var(--dock-offset,0px))] right-6 z-40 hidden flex-col items-center gap-3 lg:flex"
         aria-label="Contact options"
       >
         {/* While the panel is open these sit behind it, and the panel has its own contact options. */}
@@ -99,11 +99,11 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
             onClick={openChat}
             aria-haspopup="dialog"
             aria-expanded={chatOpen}
-            className={`assistant-launcher group relative inline-flex h-14 items-center gap-2.5 rounded-full border border-[#ff7a00]/50 bg-[#0e1424] pl-1.5 pr-5 font-semibold text-white shadow-[0_16px_40px_-16px_rgba(255,122,0,0.75)] transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#ff7a00] hover:bg-[#161e33] hover:shadow-[0_20px_44px_-14px_rgba(255,122,0,0.8)] focus-visible:outline-[#ff7a00] ${fresh ? "assistant-ping" : ""}`}
+            aria-label={assistantLabel}
+            title={aiEnabled ? "Ask Prixa AI" : "Find the right service"}
+            className={`assistant-launcher group relative inline-flex size-16 items-center justify-center rounded-full border border-[#ff7a00]/50 bg-[#0e1424] shadow-[0_16px_40px_-16px_rgba(255,122,0,0.75)] transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#ff7a00] hover:bg-[#161e33] hover:shadow-[0_20px_44px_-14px_rgba(255,122,0,0.8)] focus-visible:outline-[#ff7a00] ${fresh ? "assistant-ping" : ""}`}
           >
-            <AssistantRobot size={44} />
-            <span>{aiEnabled ? "Ask Prixa AI" : "Find the right service"}</span>
-            <span className="sr-only">{assistantLabel}</span>
+            <AssistantRobot size={56} />
           </button>
         </div>
       </div>
