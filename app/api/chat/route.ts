@@ -46,6 +46,14 @@ function ndjson(events: Record<string, unknown>[]) {
   });
 }
 
+/**
+ * Whether the AI assistant is on right now. Pages built ahead of time ask this on load, so switching
+ * ENABLE_AI_CHATBOT (or the AI key) in the host's settings takes effect without a rebuild.
+ */
+export async function GET() {
+  return json({ ai: flags().aiChatbot }, 200);
+}
+
 export async function POST(request: Request) {
   const f = flags();
   const env = serverEnv();
