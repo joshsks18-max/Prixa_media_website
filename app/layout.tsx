@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     "Prixa Media is a Chennai-based business growth agency for businesses across Tamil Nadu: personal branding, digital marketing, web development and business automation.",
   applicationName: brand.name,
   formatDetection: { telephone: false },
-  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: "/" },
+  openGraph: { type: "website", siteName: brand.name, locale: "en_IN", url: "./" },
   twitter: { card: "summary_large_image" },
 };
 

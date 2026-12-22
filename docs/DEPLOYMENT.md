@@ -93,3 +93,4 @@ Point `prixamedia.digital` at the host following its DNS instructions, set `NEXT
 - Publish one article and confirm it shows on `/insights` and in `/sitemap.xml`.
 - Check `/robots.txt` blocks `/admin` and `/api/`.
 - Add the site to Google Search Console and submit the sitemap.
+- Check `https://www.prixamedia.digital/services` redirects to `https://prixamedia.digital/services` (set in `next.config.ts`).
