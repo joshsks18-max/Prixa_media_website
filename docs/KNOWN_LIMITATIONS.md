@@ -21,6 +21,7 @@ Things that are not finished, not verified, or waiting on the owner.
 
 ## Design limits
 
+- Weekly backups run outside the website (see `BACKUPS.md`). They do not include blog cover photos, and nobody is alerted when one fails.
 - Rate limits in memory are per server instance; the database limit is shared. On a cold serverless start the in-memory window resets, which is why the database limit exists.
 - The CRM does not yet flag leads that have passed the one-business-hour reply promise (the calculation exists in `lib/business-hours.ts` but is not wired into the dashboard). There is no SMS or phone alert; new-lead email alerts need Resend.
 - Only one owner role exists. Adding staff accounts would need a roles design.
