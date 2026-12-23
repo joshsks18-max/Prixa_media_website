@@ -18,7 +18,7 @@ export function Hero({ enable3d }: { enable3d: boolean }) {
         <div className="col-span-4 md:col-span-8 lg:col-span-6">
           <p className="text-eyebrow">{hero.eyebrow}</p>
           <h1 id="hero-heading" className="text-hero mt-6">
-            <span className="block">{hero.headlineLead}</span>
+            <span className="block">{hero.headlineLead}</span>{" "}
             <span className="block text-primary">{hero.headlineAccent}</span>
           </h1>
           <p className="text-lead mt-7 max-w-[34rem]">{hero.body}</p>

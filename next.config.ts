@@ -14,6 +14,17 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["three", "@react-three/drei", "motion"],
   },
+  /** One public address: search engines treat www as a separate copy of the site unless it redirects. */
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.prixamedia.digital" }],
+        destination: "https://prixamedia.digital/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders() }];
   },

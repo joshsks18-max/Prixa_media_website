@@ -8,7 +8,7 @@ export const hero = {
   primaryCta: "Book a Free Consultation",
   secondaryCta: "Explore Our Solutions",
   microcopy: "Free 15-minute consultation. Built around your business.",
-  location: "Based in Chennai. Serving businesses across Tamil Nadu.",
+  location: "Prixa Media is based in Chennai, serving businesses across Tamil Nadu.",
 };
 
 export const problemsSection = {

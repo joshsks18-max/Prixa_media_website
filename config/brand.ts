@@ -4,6 +4,8 @@
  */
 export const brand = {
   name: "Prixa Media",
+  /** Other ways people type the name; search engines read these from the structured data. */
+  alternateNames: ["PrixaMedia", "prixamedia.digital"],
   tagline: "We Decode. You Grow.",
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://prixamedia.digital").replace(/\/$/, ""),
   domainLabel: "prixamedia.digital",

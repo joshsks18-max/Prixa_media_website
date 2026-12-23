@@ -21,6 +21,7 @@ export function organizationJsonLd() {
     "@type": "ProfessionalService",
     "@id": orgId,
     name: brand.name,
+    alternateName: brand.alternateNames,
     slogan: brand.tagline,
     description: brand.description,
     url: brand.siteUrl,
@@ -60,6 +61,7 @@ export function websiteJsonLd() {
     "@id": `${brand.siteUrl}/#website`,
     url: brand.siteUrl,
     name: brand.name,
+    alternateName: brand.alternateNames,
     publisher: { "@id": orgId },
     inLanguage: "en-IN",
   };
