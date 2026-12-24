@@ -1,0 +1,14 @@
+// The weekly backup Worker. Separate from the website: deploying one never touches the other. See docs/BACKUPS.md.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "prixa-backup",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["30 20 * * *"] },
+  "kv_namespaces": [{ "binding": "BACKUPS", "id": "d149933fbf3442f993b086e0b15b2015" }],
+  // The secret BACKUP_KEY is stored in Cloudflare, never here.
+  "vars": { "BACKUP_URL": "https://yaimromopwudmvqzheku.supabase.co/functions/v1/backup" }
+}

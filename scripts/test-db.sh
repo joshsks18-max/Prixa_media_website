@@ -33,4 +33,6 @@ for f in "$ROOT"/tests/db/*_test.sql; do
   echo "test: $(basename "$f")"
   "${PSQL[@]}" -o /dev/null -f "$f"
 done
+echo "test: backup-restore.mjs"
+node "$ROOT/tests/db/backup-restore.mjs" "$ROOT" "$PGBIN/psql" -h "$TMP" -p "$PORT" -U postgres
 echo "All database tests passed."
