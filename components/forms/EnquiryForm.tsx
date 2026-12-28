@@ -163,10 +163,10 @@ export function EnquiryForm() {
     [hint ? `${k}-hint` : null, errors[k] ? `${k}-error` : null].filter(Boolean).join(" ") || undefined;
 
   const inputCls =
-    "mt-2 block w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-4 text-ink placeholder:text-ink-2/60 transition-colors focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 aria-[invalid=true]:border-danger";
+    "mt-2 block w-full rounded-[var(--radius-sm)] border border-line-strong paper px-4 text-ink placeholder:text-ink-2/60 transition-colors focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 aria-[invalid=true]:border-danger";
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-7" aria-describedby="form-required-note">
+    <form onSubmit={onSubmit} noValidate className="space-y-7 [color-scheme:light]" aria-describedby="form-required-note">
       <p id="form-required-note" className="text-sm text-ink-2">
         Fields marked <span aria-hidden="true">*</span>
         <span className="sr-only">required</span> are required.
@@ -174,7 +174,7 @@ export function EnquiryForm() {
 
       <div ref={summaryRef} tabIndex={-1} className="outline-none" aria-live="assertive">
         {status === "error" && errorList.length > 0 && (
-          <div className="rounded-[var(--radius-sm)] border border-danger/50 bg-danger/5 p-4">
+          <div className="rounded-[var(--radius-sm)] border border-danger/50 paper p-4">
             <p className="flex items-center gap-2 font-semibold text-danger">
               <Icon name="alert" size={18} /> Please fix {errorList.length === 1 ? "1 field" : `${errorList.length} fields`}:
             </p>
@@ -190,7 +190,7 @@ export function EnquiryForm() {
           </div>
         )}
         {submitError && (
-          <div className="rounded-[var(--radius-sm)] border border-danger/50 bg-danger/5 p-4">
+          <div className="rounded-[var(--radius-sm)] border border-danger/50 paper p-4">
             <p className="flex items-center gap-2 font-semibold text-danger">
               <Icon name="alert" size={18} /> Your enquiry was not sent
             </p>
@@ -289,7 +289,7 @@ export function EnquiryForm() {
                 key={opt}
                 className={`flex min-h-12 items-center gap-3 rounded-[var(--radius-sm)] border px-4 py-3 transition-colors ${
                   checked
-                    ? "cursor-pointer border-primary bg-accent-bg"
+                    ? "paper cursor-pointer border-primary"
                     : locked
                       ? "cursor-not-allowed border-line opacity-55"
                       : "cursor-pointer border-line-strong hover:border-primary"
@@ -339,45 +339,47 @@ export function EnquiryForm() {
         <input ref={honeypot} id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
 
-      <fieldset className="space-y-4 rounded-[var(--radius-md)] border border-line p-5">
-        <legend className="px-1 text-sm font-semibold text-ink">Privacy and contact preferences</legend>
-        <label className="flex items-start gap-3">
-          <input
-            id="consentContact"
-            type="checkbox"
-            checked={values.consentContact}
-            onChange={(e) => update("consentContact", e.target.checked)}
-            aria-invalid={errors.consentContact ? true : undefined}
-            aria-describedby={errors.consentContact ? "consentContact-error" : undefined}
-            className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
-          />
-          <span className="text-[0.9375rem] text-ink">
-            {consentWording.contact} <span aria-hidden="true" className="text-danger">*</span>{" "}
-            <a href="/privacy-policy" target="_blank" className="text-primary underline">
-              Read the privacy policy
-            </a>
-          </span>
-        </label>
-        {errors.consentContact && <ErrorText id="consentContact-error">{errors.consentContact}</ErrorText>}
-        <p className="text-sm text-ink-2">Optional follow-ups (you can change your mind at any time):</p>
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={values.consentMarketingEmail}
-            onChange={(e) => update("consentMarketingEmail", e.target.checked)}
-            className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
-          />
-          <span className="text-[0.9375rem] text-ink">{consentWording.marketingEmail}</span>
-        </label>
-        <label className="flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={values.consentWhatsapp}
-            onChange={(e) => update("consentWhatsapp", e.target.checked)}
-            className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
-          />
-          <span className="text-[0.9375rem] text-ink">{consentWording.whatsapp}</span>
-        </label>
+      <fieldset>
+        <legend className="font-semibold text-ink">Privacy and contact preferences</legend>
+        <div className="mt-3 space-y-4">
+          <label className="flex items-start gap-3">
+            <input
+              id="consentContact"
+              type="checkbox"
+              checked={values.consentContact}
+              onChange={(e) => update("consentContact", e.target.checked)}
+              aria-invalid={errors.consentContact ? true : undefined}
+              aria-describedby={errors.consentContact ? "consentContact-error" : undefined}
+              className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
+            />
+            <span className="text-[0.9375rem] text-ink">
+              {consentWording.contact} <span aria-hidden="true" className="text-danger">*</span>{" "}
+              <a href="/privacy-policy" target="_blank" className="text-primary underline">
+                Read the privacy policy
+              </a>
+            </span>
+          </label>
+          {errors.consentContact && <ErrorText id="consentContact-error">{errors.consentContact}</ErrorText>}
+          <p className="text-sm text-ink-2">Optional follow-ups (you can change your mind at any time):</p>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={values.consentMarketingEmail}
+              onChange={(e) => update("consentMarketingEmail", e.target.checked)}
+              className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
+            />
+            <span className="text-[0.9375rem] text-ink">{consentWording.marketingEmail}</span>
+          </label>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={values.consentWhatsapp}
+              onChange={(e) => update("consentWhatsapp", e.target.checked)}
+              className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
+            />
+            <span className="text-[0.9375rem] text-ink">{consentWording.whatsapp}</span>
+          </label>
+        </div>
       </fieldset>
 
       <Turnstile key={round} onToken={setToken} />

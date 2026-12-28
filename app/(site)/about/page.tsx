@@ -74,7 +74,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-label="How we work" className="section-y bg-bg-2">
+      <section aria-label="How we work" className="band section-y">
         <div className="container-x grid gap-14 lg:grid-cols-2 lg:gap-20">
           {[about.philosophy, about.team].map((block) => (
             <div key={block.title}>

@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { services } from "@/config/services";
 import { ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 export function NotFoundContent() {
   return (
-    <section aria-labelledby="nf-heading" className="container-x py-24 md:py-36">
-      <div className="max-w-2xl">
+    <section aria-labelledby="nf-heading" className="container-x py-12 md:py-20">
+      <div className="band rounded-[var(--radius-lg)] px-6 py-16 md:p-16">
         <p className="font-display text-sm font-bold text-primary">Error 404</p>
-        <h1 id="nf-heading" className="text-display mt-4">
+        <h1 id="nf-heading" className="text-display mt-4 max-w-2xl">
           We couldn&apos;t decode that page.
         </h1>
-        <p className="text-lead mt-6">The page may have moved, or the link may be mistyped. Try one of these instead.</p>
+        <p className="text-lead mt-6 max-w-2xl">The page may have moved, or the link may be mistyped. Try one of these instead.</p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
           <ButtonLink href="/" size="lg">
             Go to the homepage
@@ -19,16 +20,20 @@ export function NotFoundContent() {
             Book a Free Consultation
           </ButtonLink>
         </div>
-        <ul className="mt-12 grid gap-2 sm:grid-cols-2">
-          {services.map((s) => (
-            <li key={s.slug}>
-              <Link href={s.href} className="font-medium text-ink-2 hover:text-primary">
-                {s.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {services.map((s) => (
+          <li key={s.slug}>
+            <Link
+              href={s.href}
+              className="group paper flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius-md)] px-4 py-4 font-semibold sm:px-5 text-ink hover:text-primary"
+            >
+              {s.name}
+              <Icon name="arrow-right" size={17} className="shrink-0" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

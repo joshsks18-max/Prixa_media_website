@@ -194,7 +194,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
               <li key={o.slug}>
                 <Link
                   href={o.href}
-                  className="group flex h-full flex-col rounded-[var(--radius-md)] border border-line p-6 transition-colors hover:border-primary"
+                  className="group flex h-full flex-col rounded-[var(--radius-md)] border border-line paper p-6 transition-colors hover:border-primary"
                 >
                   <ServiceMark motif={o.motif} className="size-11" />
                   <span className="mt-5 font-display text-lg font-bold text-ink group-hover:text-primary">{o.name}</span>

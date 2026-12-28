@@ -126,7 +126,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <OnboardingSteps />
+      <OnboardingSteps cards="blue" />
       <FaqSection items={servicesOverviewFaqs} muted />
       <div className="pt-[var(--section-y)]">
         <ConsultationBand />

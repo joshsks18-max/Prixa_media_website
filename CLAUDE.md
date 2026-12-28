@@ -27,7 +27,7 @@ Full requirements: the owner's master spec (summarised below). Plan: `docs/PROJE
 - Validation schemas in `lib/validation/` shared by client and server.
 - Supabase: `lib/supabase/server.ts` (user-scoped, RLS applies), `lib/supabase/admin.ts` (service role, server-only, used only for public enquiry insert, cron and webhooks). Admin checks: `lib/auth/require-admin.ts` on every admin page, server action and admin route.
 - Styling: Tailwind v4 utilities + tokens in `app/globals.css` (`--color-*`). Use `data-theme="dark"` for dark mode. No emoji icons; icons are inline SVG in `components/ui/Icon.tsx`.
-- Colours follow 60-30-10: royal blue page (60), tangerine `band` sections (30), cream `paper` cards (10). Put `band` or `paper` on an area and the tokens inside adjust; use `bg-accent` for buttons and markers. The CRM keeps its own white/blue tokens (`.crm`).
+- Colours follow 60-30-10: royal blue page (60), tangerine `band` sections (30), cream `paper` cards (10). Put `band` or `paper` on an area and the tokens inside adjust; use `bg-accent` for buttons and markers. Every public page should show all three in about that ratio on desktop and mobile. The CRM keeps its own white/blue tokens (`.crm`).
 - Accessibility: WCAG 2.2 AA. Statuses never by colour alone. Respect `prefers-reduced-motion`.
 - Analytics: `lib/analytics/` — never send names, phones, emails or challenge text.
 

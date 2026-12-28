@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export default function ThankYouPage() {
   return (
     <section aria-labelledby="page-heading" className="bg-[linear-gradient(180deg,var(--bg)_0%,var(--bg-2)_100%)]">
-      <div className="container-x py-20 md:py-32">
-        <div className="mx-auto max-w-2xl text-center">
+      <div className="container-x py-12 md:py-20">
+        <div className="band mx-auto max-w-4xl rounded-[var(--radius-lg)] px-5 py-12 text-center md:px-12 md:py-16">
           <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-accent text-on-accent">
             <Icon name="check" size={30} strokeWidth={2.25} />
           </span>
