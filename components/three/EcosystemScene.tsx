@@ -63,6 +63,7 @@ const previews: Record<string, Partial<(typeof palette)["light"]>> = {
   orange: { pulse: "#ff7a00", moduleActive: "#ff7a00" },
   navy: { core: "#1d3a8f", module: "#24418f", moduleActive: "#2453E6", line: "#1d3a8f", pulse: "#2453E6" },
   sky: { core: "#ff7a00", coreEmissive: "#7a2c00", module: "#ff7a00", moduleActive: "#0b3f8a", glass: "#ffffff", line: "#0b3f8a", lattice: "#ffffff", pulse: "#ffffff", envTint: "#fff3e6" },
+  royal: { core: "#f28500", coreEmissive: "#7a3a00", module: "#f28500", moduleActive: "#fff6e0", glass: "#fff6e0", line: "#fff6e0", lattice: "#ffdca8", pulse: "#fff6e0", envTint: "#fff3e0" },
   green: { core: "#0e5a47", coreEmissive: "#04261d", module: "#14705a", moduleActive: "#ffb81c", glass: "#cfe8dd", line: "#0e5a47", lattice: "#7fbfa8", pulse: "#ffb81c", envTint: "#e6f3ed" },
 };
 function previewPalette(theme: "light" | "dark") {
