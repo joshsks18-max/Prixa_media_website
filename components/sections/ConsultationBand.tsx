@@ -4,7 +4,7 @@ import { whatsappHref } from "@/config/brand";
 import { finalCta } from "@/config/content";
 
 /**
- * Royal-blue conversion band (homepage final CTA, reused at the end of other pages).
+ * Tangerine conversion band (homepage final CTA, reused at the end of other pages).
  * Abstract depth comes from layered SVG planes, not photography.
  */
 export function ConsultationBand({
@@ -18,7 +18,7 @@ export function ConsultationBand({
 }) {
   return (
     <section aria-labelledby={headingId} className="px-3 pb-3 sm:px-4 sm:pb-4">
-      <div className="relative isolate overflow-hidden rounded-[var(--radius-lg)] accent-band">
+      <div className="relative isolate overflow-hidden rounded-[var(--radius-lg)] band">
         <BandArt />
         <div className="container-x relative py-20 md:py-28">
           <div className="max-w-3xl">
@@ -61,8 +61,8 @@ function BandArt() {
           <stop offset="1" stopColor="var(--accent-soft)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="band-b" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity=".35" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--cream)" stopOpacity=".35" />
+          <stop offset="1" stopColor="var(--cream)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <g transform="translate(300 300)">
@@ -76,7 +76,7 @@ function BandArt() {
                 return `${Math.cos(a) * r},${Math.sin(a) * r * 0.86}`;
               })
               .join(" ")}
-            stroke="#ffffff"
+            stroke="var(--cream)"
             strokeOpacity={0.28 - i * 0.04}
           />
         ))}

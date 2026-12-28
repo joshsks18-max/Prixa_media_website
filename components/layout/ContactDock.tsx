@@ -73,7 +73,7 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
             aria-expanded={chatOpen}
             aria-label={assistantLabel}
             title={aiEnabled ? "Ask Prixa AI" : "Find the right service"}
-            className={`assistant-launcher group relative inline-flex size-16 items-center justify-center rounded-full border border-[#ff7a00]/50 bg-[#0e1424] shadow-[0_16px_40px_-16px_rgba(255,122,0,0.75)] transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#ff7a00] hover:bg-[#161e33] hover:shadow-[0_20px_44px_-14px_rgba(255,122,0,0.8)] focus-visible:outline-[#ff7a00] ${fresh ? "assistant-ping" : ""}`}
+            className={`assistant-launcher group relative inline-flex size-16 items-center justify-center rounded-full border border-[var(--cream)] bg-[#0e1424] shadow-[0_16px_40px_-16px_rgba(255,122,0,0.75)] transition-[background-color,transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:bg-[#161e33] hover:shadow-[0_20px_44px_-14px_rgba(255,122,0,0.8)] focus-visible:outline-[var(--cream)] ${fresh ? "assistant-ping" : ""}`}
           >
             <AssistantRobot size={56} />
           </button>
@@ -114,7 +114,7 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
               aria-label={assistantLabel}
               aria-haspopup="dialog"
               aria-expanded={chatOpen}
-              className={`assistant-launcher relative inline-flex size-12 items-center justify-center rounded-full border border-[#ff7a00]/60 bg-[#0e1424] shadow-[0_8px_22px_-12px_rgba(255,122,0,0.8)] ${fresh ? "assistant-ping" : ""}`}
+              className={`assistant-launcher relative inline-flex size-12 items-center justify-center rounded-full border border-[var(--cream)] bg-[#0e1424] shadow-[0_8px_22px_-12px_rgba(255,122,0,0.8)] ${fresh ? "assistant-ping" : ""}`}
             >
               <AssistantRobot size={42} />
             </button>
@@ -192,7 +192,7 @@ function useLauncherAttention() {
 function Greeting({ text, onOpen, onDismiss, className = "" }: { text: string; onOpen: () => void; onDismiss: () => void; className?: string }) {
   return (
     <div role="status" className={`greeting-in ${className}`}>
-      <div className="relative flex items-start gap-2 rounded-[var(--radius-md)] border border-line bg-surface py-2.5 pl-3.5 pr-2 text-sm text-ink shadow-[0_18px_40px_-20px_hsl(var(--shadow-color)/0.6)]">
+      <div className="relative flex items-start gap-2 rounded-[var(--radius-md)] border border-line paper py-2.5 pl-3.5 pr-2 text-sm text-ink shadow-[0_18px_40px_-20px_hsl(var(--shadow-color)/0.6)]">
         <button type="button" onClick={onOpen} className="flex-1 text-left leading-snug">
           {text}
         </button>

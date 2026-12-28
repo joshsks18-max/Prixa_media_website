@@ -40,7 +40,7 @@ export function Problems() {
                 <div className="col-span-4 md:col-span-8 lg:col-span-4">
                   <Link
                     href={s.href}
-                    className="group flex items-center gap-4 rounded-[var(--radius-md)] border border-line bg-surface p-4 transition-colors hover:border-primary"
+                    className="group flex items-center gap-4 rounded-[var(--radius-md)] border border-line paper p-4 transition-colors hover:border-primary"
                   >
                     <ServiceMark motif={s.motif} className="size-12 shrink-0" />
                     <span className="min-w-0 flex-1">

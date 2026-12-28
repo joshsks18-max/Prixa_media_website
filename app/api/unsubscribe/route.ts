@@ -22,7 +22,7 @@ function page(ok: boolean) {
     ? "You have been unsubscribed. You will not receive any more follow-up emails from us."
     : `This unsubscribe link is not valid. Email ${brand.email.address} and we will remove you straight away.`;
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe | ${brand.name}</title></head><body style="font-family:system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px;color:#111C38"><h1 style="font-size:24px">${ok ? "Unsubscribed" : "Link not valid"}</h1><p style="line-height:1.6;color:#526079">${body}</p><p><a href="${brand.siteUrl}" style="color:#2453E6">Back to ${brand.name}</a></p></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe | ${brand.name}</title></head><body style="font-family:system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px;color:#0D1A45"><h1 style="font-size:24px">${ok ? "Unsubscribed" : "Link not valid"}</h1><p style="line-height:1.6;color:#526079">${body}</p><p><a href="${brand.siteUrl}" style="color:#2347C0">Back to ${brand.name}</a></p></body></html>`,
     { status: ok ? 200 : 400, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
   );
 }

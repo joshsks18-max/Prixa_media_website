@@ -25,7 +25,7 @@ export default function ThankYouPage() {
           </h1>
           <p className="text-lead mx-auto mt-6 max-w-xl">{thankYou.body}</p>
           <ThankYouReference />
-          <div className="mx-auto mt-10 max-w-md rounded-[var(--radius-md)] border border-line bg-surface p-6 text-left">
+          <div className="mx-auto mt-10 max-w-md rounded-[var(--radius-md)] border border-line paper p-6 text-left">
             <p className="flex items-start gap-3 text-ink">
               <Icon name="clock" size={20} className="mt-0.5 shrink-0 text-primary" />
               <span>

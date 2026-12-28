@@ -42,7 +42,7 @@ export function Header() {
     <header
       className={`sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
         compact
-          ? "border-line bg-bg/88 backdrop-blur-md supports-[backdrop-filter]:bg-bg/78"
+          ? "border-line bg-bg"
           : "border-transparent bg-bg"
       }`}
     >
@@ -187,7 +187,7 @@ function ServicesMenu({ active, pathname }: { active: boolean; pathname: string 
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: 4 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-1/2 top-full z-50 mt-3 w-[640px] -translate-x-1/2 rounded-[var(--radius-md)] border border-line bg-surface p-3 shadow-[0_24px_60px_-28px_hsl(var(--shadow-color)/0.45)]"
+            className="absolute left-1/2 top-full z-50 mt-3 w-[640px] -translate-x-1/2 rounded-[var(--radius-md)] border border-line paper p-3 shadow-[0_24px_60px_-28px_hsl(var(--shadow-color)/0.45)]"
           >
             <ul className="grid grid-cols-2 gap-1">
               {services.map((s) => (

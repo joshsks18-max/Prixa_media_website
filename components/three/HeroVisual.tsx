@@ -176,7 +176,7 @@ export function HeroVisual({ enable3d }: { enable3d: boolean }) {
                   } ${
                     isActive
                       ? "border-accent bg-accent text-on-accent"
-                      : "border-line bg-surface/90 text-ink hover:border-primary"
+                      : "border-line paper hover:border-primary"
                   }`}
                 >
                   <span
@@ -197,7 +197,7 @@ export function HeroVisual({ enable3d }: { enable3d: boolean }) {
           <li key={s.slug}>
             <Link
               href={s.href}
-              className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink"
+              className="flex min-h-11 items-center gap-2 rounded-full border border-line paper px-3.5 py-2 text-sm font-semibold text-ink"
             >
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" />
               {s.name}

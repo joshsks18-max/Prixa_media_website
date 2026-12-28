@@ -26,26 +26,26 @@ export interface SceneProps {
 
 const palette = {
   light: {
-    core: "#2453E6",
-    coreEmissive: "#0d1f66",
-    module: "#2f5ff0",
-    moduleActive: "#1c43c2",
-    glass: "#cfe0ff",
-    line: "#2453E6",
-    lattice: "#8fb2ff",
-    pulse: "#2453E6",
-    envTint: "#eaf0ff",
+    core: "#f28500",
+    coreEmissive: "#7a3a00",
+    module: "#f28500",
+    moduleActive: "#fff6e0",
+    glass: "#fff6e0",
+    line: "#fff6e0",
+    lattice: "#ffdca8",
+    pulse: "#fff6e0",
+    envTint: "#fff3e0",
   },
   dark: {
-    core: "#6488FF",
-    coreEmissive: "#1a2d7a",
-    module: "#5b7ff5",
-    moduleActive: "#9db4ff",
-    glass: "#2a3d6b",
-    line: "#6488FF",
-    lattice: "#3a5bc4",
-    pulse: "#a5c7ff",
-    envTint: "#101827",
+    core: "#f28500",
+    coreEmissive: "#7a3a00",
+    module: "#f28500",
+    moduleActive: "#fff6e0",
+    glass: "#f5ead0",
+    line: "#ffdca8",
+    lattice: "#ffdca8",
+    pulse: "#fff6e0",
+    envTint: "#5a4a38",
   },
 };
 
@@ -58,18 +58,6 @@ const BASE_ANGLES: Record<ServiceSlug, number> = {
   "business-automation": -Math.PI * 0.78,
 };
 
-// PREVIEW
-const previews: Record<string, Partial<(typeof palette)["light"]>> = {
-  orange: { pulse: "#ff7a00", moduleActive: "#ff7a00" },
-  navy: { core: "#1d3a8f", module: "#24418f", moduleActive: "#2453E6", line: "#1d3a8f", pulse: "#2453E6" },
-  sky: { core: "#ff7a00", coreEmissive: "#7a2c00", module: "#ff7a00", moduleActive: "#0b3f8a", glass: "#ffffff", line: "#0b3f8a", lattice: "#ffffff", pulse: "#ffffff", envTint: "#fff3e6" },
-  royal: { core: "#f28500", coreEmissive: "#7a3a00", module: "#f28500", moduleActive: "#fff6e0", glass: "#fff6e0", line: "#fff6e0", lattice: "#ffdca8", pulse: "#fff6e0", envTint: "#fff3e0" },
-  green: { core: "#0e5a47", coreEmissive: "#04261d", module: "#14705a", moduleActive: "#ffb81c", glass: "#cfe8dd", line: "#0e5a47", lattice: "#7fbfa8", pulse: "#ffb81c", envTint: "#e6f3ed" },
-};
-function previewPalette(theme: "light" | "dark") {
-  return { ...palette[theme], ...(theme === "light" ? previews[document.documentElement.dataset.palette ?? ""] : {}) };
-}
-
 function modulePosition(slug: ServiceSlug, sway: number, time: number, target: THREE.Vector3, reduced: boolean) {
   const a = BASE_ANGLES[slug] + sway;
   const idx = services.findIndex((s) => s.slug === slug);
@@ -80,7 +68,7 @@ function modulePosition(slug: ServiceSlug, sway: number, time: number, target: T
 }
 
 function Ecosystem({ theme, lowPower, reducedMotion }: Omit<SceneProps, "running" | "onReady" | "onContextLost">) {
-  const c = previewPalette(theme); // PREVIEW
+  const c = palette[theme];
   const router = useRouter();
   const root = useRef<THREE.Group>(null);
   const core = useRef<THREE.Mesh>(null);

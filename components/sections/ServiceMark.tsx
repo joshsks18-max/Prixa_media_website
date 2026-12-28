@@ -55,8 +55,8 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
     <svg viewBox="0 0 320 220" className={className} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={`${id}-face`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--primary)" stopOpacity="1" />
-          <stop offset="1" stopColor="var(--primary)" stopOpacity=".72" />
+          <stop offset="0" stopColor="var(--art)" stopOpacity="1" />
+          <stop offset="1" stopColor="var(--art)" stopOpacity=".72" />
         </linearGradient>
         <linearGradient id={`${id}-soft`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--accent-soft)" stopOpacity=".9" />
@@ -70,11 +70,11 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
           <circle cx="160" cy="104" r="78" fill="none" stroke="var(--border-strong)" strokeDasharray="2 6" />
           <circle cx="160" cy="104" r="56" fill="none" stroke="var(--accent-soft)" strokeWidth="1.5" />
           <circle cx="160" cy="104" r="34" fill={`url(#${id}-face)`} />
-          <ellipse cx="150" cy="92" rx="12" ry="8" fill="var(--on-primary)" opacity=".28" />
+          <ellipse cx="150" cy="92" rx="12" ry="8" fill="var(--on-art)" opacity=".28" />
           <g className="motion-safe:animate-[spin_24s_linear_infinite]" style={{ transformOrigin: "160px 104px" }}>
-            <circle cx="216" cy="104" r="7" fill="var(--primary)" />
+            <circle cx="216" cy="104" r="7" fill="var(--art)" />
             <circle cx="104" cy="104" r="5" fill="var(--accent-soft)" />
-            <circle cx="160" cy="26" r="5" fill="var(--primary)" opacity=".6" />
+            <circle cx="160" cy="26" r="5" fill="var(--art)" opacity=".6" />
           </g>
         </g>
       )}
@@ -89,19 +89,19 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
               <g key={i}>
                 <path d={`M${x} ${178 - h} l18 -9 l18 9 l-18 9 z`} fill="var(--accent-soft)" opacity=".9" />
                 <path d={`M${x} ${178 - h} v${h} l18 9 v-${h} z`} fill={`url(#${id}-face)`} opacity={0.55 + i * 0.1} />
-                <path d={`M${x + 36} ${178 - h} v${h} l-18 9 v-${h} z`} fill="var(--primary)" opacity={0.35 + i * 0.08} />
+                <path d={`M${x + 36} ${178 - h} v${h} l-18 9 v-${h} z`} fill="var(--art)" opacity={0.35 + i * 0.08} />
               </g>
             );
           })}
           <path
             d="M48 150 C 100 140, 120 100, 170 96 S 250 50, 286 34"
             fill="none"
-            stroke="var(--primary)"
+            stroke="var(--art)"
             strokeWidth="2.5"
             strokeDasharray="5 6"
           />
-          <circle cx="286" cy="34" r="6" fill="var(--primary)" />
-          <circle cx="286" cy="34" r="14" fill="none" stroke="var(--primary)" opacity=".35" />
+          <circle cx="286" cy="34" r="6" fill="var(--art)" />
+          <circle cx="286" cy="34" r="14" fill="none" stroke="var(--art)" opacity=".35" />
         </g>
       )}
 
@@ -116,13 +116,13 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
             <rect x="14" y="34" width="80" height="10" rx="3" fill="var(--text)" opacity=".85" />
             <rect x="14" y="52" width="110" height="6" rx="3" fill="var(--text-2)" opacity=".4" />
             <rect x="14" y="64" width="96" height="6" rx="3" fill="var(--text-2)" opacity=".4" />
-            <rect x="14" y="84" width="54" height="18" rx="9" fill="var(--primary)" />
+            <rect x="14" y="84" width="54" height="18" rx="9" fill="var(--art)" />
           </g>
           <g transform="translate(196 76) skewY(-8)">
             <rect width="84" height="96" rx="10" fill={`url(#${id}-face)`} />
-            <rect x="12" y="14" width="40" height="6" rx="3" fill="var(--on-primary)" opacity=".85" />
-            <rect x="12" y="28" width="60" height="30" rx="5" fill="var(--on-primary)" opacity=".18" />
-            <rect x="12" y="66" width="30" height="14" rx="7" fill="var(--on-primary)" opacity=".9" />
+            <rect x="12" y="14" width="40" height="6" rx="3" fill="var(--on-art)" opacity=".85" />
+            <rect x="12" y="28" width="60" height="30" rx="5" fill="var(--on-art)" opacity=".18" />
+            <rect x="12" y="66" width="30" height="14" rx="7" fill="var(--on-art)" opacity=".9" />
           </g>
         </g>
       )}
@@ -146,9 +146,9 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
             </g>
           ))}
           <circle cx="160" cy="110" r="20" fill={`url(#${id}-face)`} />
-          <path d="M152 110h16M160 102v16" stroke="var(--on-primary)" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M152 110h16M160 102v16" stroke="var(--on-art)" strokeWidth="2.5" strokeLinecap="round" />
           {[1, 2, 3].map((n) => (
-            <circle key={n} r="3.5" fill="var(--primary)" className="smil-motion">
+            <circle key={n} r="3.5" fill="var(--art)" className="smil-motion">
               <animateMotion dur={`${2.4 + n * 0.4}s`} repeatCount="indefinite">
                 <mpath href={`#${id}-p${n}`} />
               </animateMotion>

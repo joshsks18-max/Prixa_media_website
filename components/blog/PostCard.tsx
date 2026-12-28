@@ -16,7 +16,7 @@ export function PostMeta({ post }: { post: Pick<PostSummary, "published_at" | "m
 export function PostCard({ post, headingLevel = 3 }: { post: PostSummary; headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface transition-colors hover:border-line-strong">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-line paper transition-colors hover:border-line-strong">
       {post.cover_image_url ? (
         <div className="relative aspect-[16/9] bg-bg-2">
           <Image src={post.cover_image_url} alt={post.cover_image_alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover" />
