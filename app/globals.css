@@ -303,6 +303,9 @@ p {
   --border: rgba(13, 26, 69, 0.22);
   --border-strong: rgba(13, 26, 69, 0.5);
   --focus: #0d1a45;
+  --success: #0a3d25;
+  --warning: #4a2600;
+  --danger: #650911;
   --art: var(--cream);
   --on-art: #d67500;
   background-color: var(--bg);

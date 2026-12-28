@@ -73,7 +73,7 @@ export default function EnquiryPage() {
           </div>
         </div>
         <div className="col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7">
-          <div className="rounded-[var(--radius-lg)] border border-line paper p-6 shadow-[0_30px_80px_-50px_hsl(var(--shadow-color)/0.5)] md:p-10">
+          <div className="rounded-[var(--radius-lg)] border border-line band p-5 shadow-[0_30px_80px_-50px_hsl(var(--shadow-color)/0.5)] md:p-10">
             <h2 className="sr-only">Enquiry form</h2>
             <Suspense fallback={<div className="min-h-[900px]" aria-busy="true" />}>
               <EnquiryForm />
