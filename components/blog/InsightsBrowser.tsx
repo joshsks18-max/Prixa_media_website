@@ -70,7 +70,7 @@ export function InsightsBrowser({ posts, categories }: { posts: PostSummary[]; c
                 setPage(1);
               }}
               className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
-                category === c.slug ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink hover:border-line-strong"
+                category === c.slug ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-ink hover:border-line-strong"
               }`}
             >
               {c.name}

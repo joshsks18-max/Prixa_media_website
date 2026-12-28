@@ -37,7 +37,7 @@ export function Accordion({ items, headingLevel = 3 }: { items: AccordionItem[];
                 <span
                   aria-hidden="true"
                   className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,transform] duration-300 ${
-                    isOpen ? "rotate-45 border-primary bg-primary text-on-primary" : "border-line text-ink"
+                    isOpen ? "rotate-45 border-accent bg-accent text-on-accent" : "border-line text-ink"
                   }`}
                 >
                   <Icon name="plus" size={16} />

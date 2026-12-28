@@ -11,7 +11,7 @@ const base =
   "active:translate-y-px disabled:pointer-events-none disabled:opacity-55 focus-visible:outline-offset-4";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-hover shadow-[0_8px_24px_-12px_var(--primary)]",
+  primary: "bg-accent text-on-accent hover:bg-accent-hover shadow-[0_8px_24px_-12px_var(--accent)]",
   secondary: "border border-line-strong text-ink bg-transparent hover:border-primary hover:text-primary",
   ghost: "text-ink hover:text-primary hover:bg-accent-bg",
   inverse: "bg-white text-[#122a7a] hover:bg-[#eaf0ff]",

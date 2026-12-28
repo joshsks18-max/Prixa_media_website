@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 export function ServicesGrid({ headingAs = "h2", title = servicesSection.headline }: { headingAs?: "h2"; title?: string }) {
   const H = headingAs;
   return (
-    <section aria-labelledby="services-heading" className="section-y bg-bg-2">
+    <section aria-labelledby="services-heading" className="band section-y">
       <div className="container-x">
         <H id="services-heading" className="text-h2 max-w-3xl">
           {title}
@@ -20,9 +20,9 @@ export function ServicesGrid({ headingAs = "h2", title = servicesSection.headlin
             return (
               <li key={s.slug} className="flex">
                 <Reveal delay={i % 2 ? 90 : 0} className="flex w-full">
-                  <article className="group relative flex w-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[0_30px_60px_-36px_hsl(var(--shadow-color)/0.5)] motion-reduce:hover:translate-y-0">
+                  <article className="group relative flex w-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-[0_30px_60px_-36px_hsl(var(--shadow-color)/0.5)] motion-reduce:hover:translate-y-0">
                     <div
-                      className={`relative flex items-center justify-center bg-accent-bg/60 ${
+                      className={`relative flex items-center justify-center bg-surface ${
                         flip ? "order-last border-t border-line" : "border-b border-line"
                       } h-56 md:h-64`}
                     >
@@ -31,7 +31,7 @@ export function ServicesGrid({ headingAs = "h2", title = servicesSection.headlin
                         className="h-[86%] w-auto transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col p-7 md:p-9">
+                    <div className="paper flex flex-1 flex-col p-7 md:p-9">
                       <h3 className="text-h3">
                         <Link href={s.href} className="after:absolute after:inset-0 after:content-['']">
                           {s.name}

@@ -18,23 +18,23 @@ export function ConsultationBand({
 }) {
   return (
     <section aria-labelledby={headingId} className="px-3 pb-3 sm:px-4 sm:pb-4">
-      <div className="relative isolate overflow-hidden rounded-[var(--radius-lg)] bg-[#2453E6] text-white dark:bg-[#1b3ab8]">
+      <div className="relative isolate overflow-hidden rounded-[var(--radius-lg)] accent-band">
         <BandArt />
         <div className="container-x relative py-20 md:py-28">
           <div className="max-w-3xl">
-            <h2 id={headingId} className="text-display text-white">
+            <h2 id={headingId} className="text-display">
               {headline}
             </h2>
-            <p className="mt-6 max-w-xl text-lg text-white/85 md:text-xl">{body}</p>
+            <p className="mt-6 max-w-xl text-lg opacity-90 md:text-xl">{body}</p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/enquiry" variant="inverse" size="lg" icon="arrow-right">
+              <ButtonLink href="/enquiry" size="lg" icon="arrow-right">
                 {finalCta.primary}
               </ButtonLink>
               <a
                 href={whatsappHref()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/45 px-7 font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-current/50 px-7 font-semibold transition-colors hover:border-current hover:bg-current/10"
               >
                 <WhatsAppGlyph size={20} />
                 {finalCta.secondary}
@@ -57,8 +57,8 @@ function BandArt() {
     >
       <defs>
         <linearGradient id="band-a" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#A5C7FF" stopOpacity=".55" />
-          <stop offset="1" stopColor="#A5C7FF" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--accent-soft)" stopOpacity=".55" />
+          <stop offset="1" stopColor="var(--accent-soft)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="band-b" x1="1" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity=".35" />
@@ -82,8 +82,8 @@ function BandArt() {
         ))}
         <polygon points="0,-120 104,-60 104,60 0,120 -104,60 -104,-60" fill="url(#band-a)" />
         <polygon points="0,-120 104,-60 0,0 -104,-60" fill="url(#band-b)" />
-        <circle r="6" cx="180" cy="-150" fill="#ffffff" />
-        <circle r="4" cx="-200" cy="140" fill="#A5C7FF" />
+        <circle r="6" cx="180" cy="-150" fill="var(--accent)" />
+        <circle r="4" cx="-200" cy="140" fill="var(--accent-soft)" />
       </g>
     </svg>
   );

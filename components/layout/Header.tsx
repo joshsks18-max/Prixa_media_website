@@ -69,7 +69,7 @@ export function Header() {
                   >
                     {item.label}
                     {isActive(pathname, item.href) && (
-                      <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-primary" />
+                      <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-accent" />
                     )}
                   </Link>
                 </li>
@@ -165,7 +165,7 @@ function ServicesMenu({ active, pathname }: { active: boolean; pathname: string 
           }`}
         >
           Services
-          {active && <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-primary" />}
+          {active && <span aria-hidden className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-accent" />}
         </Link>
         <button
           ref={buttonRef}

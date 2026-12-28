@@ -58,6 +58,16 @@ const BASE_ANGLES: Record<ServiceSlug, number> = {
   "business-automation": -Math.PI * 0.78,
 };
 
+// PREVIEW
+const previews: Record<string, Partial<(typeof palette)["light"]>> = {
+  orange: { pulse: "#ff7a00", moduleActive: "#ff7a00" },
+  navy: { core: "#1d3a8f", module: "#24418f", moduleActive: "#2453E6", line: "#1d3a8f", pulse: "#2453E6" },
+  green: { core: "#0e5a47", coreEmissive: "#04261d", module: "#14705a", moduleActive: "#ffb81c", glass: "#cfe8dd", line: "#0e5a47", lattice: "#7fbfa8", pulse: "#ffb81c", envTint: "#e6f3ed" },
+};
+function previewPalette(theme: "light" | "dark") {
+  return { ...palette[theme], ...(theme === "light" ? previews[document.documentElement.dataset.palette ?? ""] : {}) };
+}
+
 function modulePosition(slug: ServiceSlug, sway: number, time: number, target: THREE.Vector3, reduced: boolean) {
   const a = BASE_ANGLES[slug] + sway;
   const idx = services.findIndex((s) => s.slug === slug);
@@ -68,7 +78,7 @@ function modulePosition(slug: ServiceSlug, sway: number, time: number, target: T
 }
 
 function Ecosystem({ theme, lowPower, reducedMotion }: Omit<SceneProps, "running" | "onReady" | "onContextLost">) {
-  const c = palette[theme];
+  const c = previewPalette(theme); // PREVIEW
   const router = useRouter();
   const root = useRef<THREE.Group>(null);
   const core = useRef<THREE.Mesh>(null);

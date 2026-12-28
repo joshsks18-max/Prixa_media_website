@@ -176,7 +176,7 @@ export function AiChat({ onFallback }: { onFallback?: () => void }) {
               type="submit"
               disabled={busy || !input.trim()}
               aria-label="Send message"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary disabled:opacity-50"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent disabled:opacity-50"
             >
               <Icon name="send" size={18} />
             </button>

@@ -116,7 +116,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
             <ul className="mt-8 space-y-3">
               {s.audience.map((a) => (
                 <li key={a} className="flex gap-3 text-ink">
-                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
                   {a}
                 </li>
               ))}

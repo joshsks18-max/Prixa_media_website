@@ -70,18 +70,18 @@ export function GrowthMethod() {
     <div ref={root} className="relative">
       {/* Desktop track */}
       <div aria-hidden="true" className="absolute left-0 right-0 top-[27px] hidden h-px bg-line lg:block">
-        <div data-fill-x className="h-full origin-left bg-primary" />
+        <div data-fill-x className="h-full origin-left bg-accent" />
       </div>
       {/* Mobile track */}
       <div aria-hidden="true" className="absolute bottom-6 left-[27px] top-6 w-px bg-line lg:hidden">
-        <div data-fill-y className="h-full w-full origin-top bg-primary" />
+        <div data-fill-y className="h-full w-full origin-top bg-accent" />
       </div>
       <ol className="relative grid gap-10 lg:grid-cols-5 lg:gap-8">
         {growthMethod.stages.map((s) => (
           <li key={s.n} data-stage data-on="true" className="group relative flex gap-6 lg:block">
             <span
               aria-hidden="true"
-              className="relative z-10 inline-flex size-14 shrink-0 items-center justify-center rounded-full border border-line bg-bg font-display text-base font-bold text-ink-2 transition-[background-color,border-color,color] duration-500 group-data-[on=true]:border-primary group-data-[on=true]:bg-primary group-data-[on=true]:text-on-primary"
+              className="relative z-10 inline-flex size-14 shrink-0 items-center justify-center rounded-full border border-line bg-bg font-display text-base font-bold text-ink-2 transition-[background-color,border-color,color] duration-500 group-data-[on=true]:border-accent group-data-[on=true]:bg-accent group-data-[on=true]:text-on-accent"
             >
               {s.n}
             </span>

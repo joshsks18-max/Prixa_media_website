@@ -96,7 +96,7 @@ export function ContactDock({ aiEnabled: builtWithAi }: { aiEnabled: boolean }) 
               onClick={() =>
                 track("consultation_cta_click", { location: "mobile_bar" })
               }
-              className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary"
+              className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-accent px-4 text-[0.9375rem] font-semibold text-on-accent"
             >
               <span className="truncate">
                 <span className="min-[360px]:hidden">{consultationCta.tinyLabel}</span>

@@ -65,7 +65,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
                 key={r}
                 href={`/admin?range=${r}`}
                 aria-current={r === key ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium ${r === key ? "bg-primary text-on-primary" : "text-ink-2 hover:text-ink"}`}
+                className={`rounded-full px-3 py-1.5 text-sm font-medium ${r === key ? "bg-accent text-on-accent" : "text-ink-2 hover:text-ink"}`}
               >
                 {r === "365" ? "1 year" : `${r} days`}
               </Link>
@@ -189,7 +189,7 @@ function BarList({ rows }: { rows: { label: string; value: number; glyph?: strin
             <span className="font-semibold tabular-nums">{r.value}</span>
           </div>
           <div aria-hidden className="mt-1 h-1.5 rounded-full bg-bg-2">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${(r.value / max) * 100}%` }} />
+            <div className="h-full rounded-full bg-accent" style={{ width: `${(r.value / max) * 100}%` }} />
           </div>
         </li>
       ))}

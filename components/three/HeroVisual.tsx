@@ -175,13 +175,13 @@ export function HeroVisual({ enable3d }: { enable3d: boolean }) {
                     pos.place === "above" ? "-translate-y-[calc(100%+46px)]" : "translate-y-[46px]"
                   } ${
                     isActive
-                      ? "border-primary bg-primary text-on-primary"
+                      ? "border-accent bg-accent text-on-accent"
                       : "border-line bg-surface/90 text-ink hover:border-primary"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`size-1.5 rounded-full ${isActive ? "bg-on-primary" : "bg-primary"}`}
+                    className={`size-1.5 rounded-full ${isActive ? "bg-on-accent" : "bg-accent"}`}
                   />
                   {s.name}
                 </Link>
@@ -199,7 +199,7 @@ export function HeroVisual({ enable3d }: { enable3d: boolean }) {
               href={s.href}
               className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink"
             >
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent" />
               {s.name}
             </Link>
           </li>

@@ -120,7 +120,7 @@ function ConsentBanner({ consent }: { consent: Consent }) {
         <button
           type="button"
           onClick={() => setConsent("granted")}
-          className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary"
+          className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent"
         >
           Accept analytics
         </button>

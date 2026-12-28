@@ -70,7 +70,7 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
           <circle cx="160" cy="104" r="78" fill="none" stroke="var(--border-strong)" strokeDasharray="2 6" />
           <circle cx="160" cy="104" r="56" fill="none" stroke="var(--accent-soft)" strokeWidth="1.5" />
           <circle cx="160" cy="104" r="34" fill={`url(#${id}-face)`} />
-          <ellipse cx="150" cy="92" rx="12" ry="8" fill="#fff" opacity=".28" />
+          <ellipse cx="150" cy="92" rx="12" ry="8" fill="var(--on-primary)" opacity=".28" />
           <g className="motion-safe:animate-[spin_24s_linear_infinite]" style={{ transformOrigin: "160px 104px" }}>
             <circle cx="216" cy="104" r="7" fill="var(--primary)" />
             <circle cx="104" cy="104" r="5" fill="var(--accent-soft)" />
@@ -120,9 +120,9 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
           </g>
           <g transform="translate(196 76) skewY(-8)">
             <rect width="84" height="96" rx="10" fill={`url(#${id}-face)`} />
-            <rect x="12" y="14" width="40" height="6" rx="3" fill="#fff" opacity=".85" />
-            <rect x="12" y="28" width="60" height="30" rx="5" fill="#fff" opacity=".18" />
-            <rect x="12" y="66" width="30" height="14" rx="7" fill="#fff" opacity=".9" />
+            <rect x="12" y="14" width="40" height="6" rx="3" fill="var(--on-primary)" opacity=".85" />
+            <rect x="12" y="28" width="60" height="30" rx="5" fill="var(--on-primary)" opacity=".18" />
+            <rect x="12" y="66" width="30" height="14" rx="7" fill="var(--on-primary)" opacity=".9" />
           </g>
         </g>
       )}
@@ -146,7 +146,7 @@ export function ServiceArt({ motif, className = "" }: { motif: Motif; className?
             </g>
           ))}
           <circle cx="160" cy="110" r="20" fill={`url(#${id}-face)`} />
-          <path d="M152 110h16M160 102v16" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M152 110h16M160 102v16" stroke="var(--on-primary)" strokeWidth="2.5" strokeLinecap="round" />
           {[1, 2, 3].map((n) => (
             <circle key={n} r="3.5" fill="var(--primary)" className="smil-motion">
               <animateMotion dur={`${2.4 + n * 0.4}s`} repeatCount="indefinite">

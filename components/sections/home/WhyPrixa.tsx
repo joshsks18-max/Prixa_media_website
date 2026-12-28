@@ -3,7 +3,7 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function WhyPrixa() {
   return (
-    <section aria-labelledby="why-heading" className="section-y">
+    <section aria-labelledby="why-heading" className="band section-y">
       <div className="container-x grid-cols-site gap-y-12">
         <div className="col-span-4 md:col-span-8 lg:col-span-5">
           <div className="lg:sticky lg:top-28">
@@ -17,7 +17,7 @@ export function WhyPrixa() {
           {whyPrixa.points.map((p, i) => (
             <li key={p.title} className="border-t border-line py-7">
               <Reveal delay={(i % 2) * 80}>
-                <span aria-hidden="true" className="mb-4 block size-2.5 rotate-45 bg-primary" />
+                <span aria-hidden="true" className="mb-4 block size-2.5 rotate-45 bg-accent" />
                 <h3 className="font-display text-lg font-bold text-ink">{p.title}</h3>
                 <p className="mt-2 text-ink-2">{p.body}</p>
               </Reveal>
