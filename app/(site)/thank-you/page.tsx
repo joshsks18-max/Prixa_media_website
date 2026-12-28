@@ -17,7 +17,7 @@ export default function ThankYouPage() {
     <section aria-labelledby="page-heading" className="bg-[linear-gradient(180deg,var(--bg)_0%,var(--bg-2)_100%)]">
       <div className="container-x py-20 md:py-32">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-primary text-on-primary">
+          <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-accent text-on-accent">
             <Icon name="check" size={30} strokeWidth={2.25} />
           </span>
           <h1 id="page-heading" className="text-display mt-8">
@@ -25,7 +25,7 @@ export default function ThankYouPage() {
           </h1>
           <p className="text-lead mx-auto mt-6 max-w-xl">{thankYou.body}</p>
           <ThankYouReference />
-          <div className="mx-auto mt-10 max-w-md rounded-[var(--radius-md)] border border-line bg-surface p-6 text-left">
+          <div className="mx-auto mt-10 max-w-md rounded-[var(--radius-md)] border border-line paper p-6 text-left">
             <p className="flex items-start gap-3 text-ink">
               <Icon name="clock" size={20} className="mt-0.5 shrink-0 text-primary" />
               <span>
@@ -46,7 +46,7 @@ export default function ThankYouPage() {
               href={whatsappHref("Hi Prixa Media, I just sent an enquiry through your website.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-primary px-7 font-semibold text-on-primary hover:bg-primary-hover"
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-accent px-7 font-semibold text-on-accent hover:bg-accent-hover"
             >
               <WhatsAppGlyph size={20} /> Contact on WhatsApp
             </a>

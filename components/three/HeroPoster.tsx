@@ -16,12 +16,12 @@ export function HeroPoster({ className = "" }: { className?: string }) {
       <defs>
         <radialGradient id="hp-core" cx="38%" cy="32%" r="75%">
           <stop offset="0" stopColor="var(--accent-soft)" />
-          <stop offset=".45" stopColor="var(--primary)" />
-          <stop offset="1" stopColor="var(--primary)" stopOpacity=".75" />
+          <stop offset=".45" stopColor="var(--accent)" />
+          <stop offset="1" stopColor="var(--accent)" stopOpacity=".75" />
         </radialGradient>
         <radialGradient id="hp-node" cx="35%" cy="30%" r="80%">
           <stop offset="0" stopColor="var(--accent-soft)" />
-          <stop offset=".6" stopColor="var(--primary)" />
+          <stop offset=".6" stopColor="var(--accent)" />
         </radialGradient>
       </defs>
       <ellipse cx={cx} cy={cy} rx="250" ry="200" fill="none" stroke="var(--border)" />
@@ -43,13 +43,13 @@ export function HeroPoster({ className = "" }: { className?: string }) {
           key={`s${i}`}
           d={`M${cx} ${cy} Q ${(cx + n.x) / 2} ${(cy + n.y) / 2 - 30} ${n.x} ${n.y}`}
           fill="none"
-          stroke="var(--primary)"
+          stroke="var(--text)"
           strokeDasharray="8 6"
           strokeWidth="1.75"
           opacity=".7"
         />
       ))}
-      <ellipse cx={cx} cy={cy} rx="118" ry="38" fill="none" stroke="var(--primary)" opacity=".5" transform={`rotate(-8 ${cx} ${cy})`} />
+      <ellipse cx={cx} cy={cy} rx="118" ry="38" fill="none" stroke="var(--text)" opacity=".5" transform={`rotate(-8 ${cx} ${cy})`} />
       <polygon
         points={Array.from({ length: 6 })
           .map((_, i) => {

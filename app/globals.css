@@ -8,6 +8,73 @@
    --------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
+  /* 60%: royal blue */
+  --bg: #2f54d6;
+  --bg-2: #2a4cc6;
+  --surface: #3a5fe0;
+  --surface-raised: #3a5fe0;
+  --accent-bg: #2444b4;
+  --accent-soft: #ffd9a0;
+  /* Links, icons and highlighted words (pale tangerine, readable on blue) */
+  --primary: #ffdca8;
+  --primary-hover: #fff6e0;
+  --on-primary: #0d1a45;
+  /* 30%: tangerine (also buttons and markers) */
+  --tangerine: #f28500;
+  --accent: var(--tangerine);
+  --accent-hover: #ff9a1f;
+  --on-accent: #0d1a45;
+  /* 10%: cream white */
+  --cream: #fff6e0;
+  --cream-2: #fbe9c6;
+  --text: #fff6e0;
+  --text-2: #e9e6ea;
+  --border: rgba(255, 246, 224, 0.24);
+  --border-strong: rgba(255, 246, 224, 0.6);
+  --focus: #fff6e0;
+  --success: #b4f5d2;
+  --warning: #ffdc8a;
+  --danger: #ffd2d2;
+  --shadow-color: 228 70% 16%;
+  --hero-glow: rgba(255, 246, 224, 0.22);
+  /* Main and second colour of the service illustrations */
+  --art: var(--tangerine);
+  --on-art: #0d1a45;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+
+  --container: 1440px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --section-y: clamp(72px, 10vw, 144px);
+  --header-h: 76px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Same palette at night: the blue goes deep, tangerine and cream dim slightly. */
+  --bg: #111d52;
+  --bg-2: #0d1743;
+  --surface: #1b2a6b;
+  --surface-raised: #1b2a6b;
+  --accent-bg: #0a1238;
+  --tangerine: #e88000;
+  --accent-hover: #ff9a1f;
+  --cream: #f5ead0;
+  --cream-2: #eedcb6;
+  --text: #f7eed8;
+  --text-2: #bfc6e4;
+  --border: rgba(255, 246, 224, 0.18);
+  --border-strong: rgba(255, 246, 224, 0.5);
+  --shadow-color: 228 70% 4%;
+  --hero-glow: rgba(255, 246, 224, 0.12);
+}
+
+/* The private CRM keeps its own calm white and blue colours. */
+.crm {
   --bg: #ffffff;
   --bg-2: #f5f7fc;
   --surface: #ffffff;
@@ -27,21 +94,12 @@
   --danger: #c0262d;
   --shadow-color: 222 60% 25%;
   --hero-glow: rgba(36, 83, 230, 0.1);
-
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 28px;
-
-  --container: 1440px;
-  --gutter: clamp(20px, 4vw, 56px);
-  --section-y: clamp(72px, 10vw, 144px);
-  --header-h: 76px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --accent: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --on-accent: var(--on-primary);
+  color: var(--text);
 }
-
-[data-theme="dark"] {
-  color-scheme: dark;
+[data-theme="dark"] .crm {
   --bg: #080d19;
   --bg-2: #101827;
   --surface: #131e31;
@@ -73,6 +131,9 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
   --color-ink: var(--text);
   --color-ink-2: var(--text-2);
   --color-line: var(--border);
@@ -218,6 +279,61 @@ p {
 }
 @utility measure {
   max-width: 68ch;
+}
+
+/* ---------------------------------------------------------------------------
+   60-30-10 colour areas. The page itself is royal blue (60). These utilities give an area its own
+   background and re-point the tokens, so everything inside stays readable without extra classes.
+   --------------------------------------------------------------------------- */
+/* 30: tangerine section or panel */
+@utility band {
+  --bg: var(--tangerine);
+  --bg-2: #dd7900;
+  --surface: #f7951f;
+  --accent-bg: #d67500;
+  --accent-soft: #ffdcaa;
+  --primary: #0d1a45;
+  --primary-hover: #0d1a45;
+  --on-primary: #fff6e0;
+  --accent: var(--cream);
+  --accent-hover: #ffffff;
+  --on-accent: #0d1a45;
+  --text: #0d1a45;
+  --text-2: #16244f;
+  --border: rgba(13, 26, 69, 0.22);
+  --border-strong: rgba(13, 26, 69, 0.5);
+  --focus: #0d1a45;
+  --art: var(--cream);
+  --on-art: #d67500;
+  background-color: var(--bg);
+  color: var(--text);
+}
+/* 10: cream card, form or pop-up */
+@utility paper {
+  color-scheme: light;
+  --bg: var(--cream);
+  --bg-2: var(--cream-2);
+  --surface: #fffdf7;
+  --accent-bg: #fbe3bd;
+  --accent-soft: #f7b65c;
+  --primary: #2347c0;
+  --primary-hover: #1c3aa0;
+  --on-primary: #fff6e0;
+  --accent: var(--tangerine);
+  --accent-hover: #ff9a1f;
+  --on-accent: #0d1a45;
+  --text: #0d1a45;
+  --text-2: #38456e;
+  --border: #e6d6b2;
+  --border-strong: #8f7f5a;
+  --focus: #0d1a45;
+  --success: #0b6a40;
+  --warning: #854a04;
+  --danger: #b01f26;
+  --art: #2347c0;
+  --on-art: #fff6e0;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 /* Hairline "signal" rule used to connect related blocks. */

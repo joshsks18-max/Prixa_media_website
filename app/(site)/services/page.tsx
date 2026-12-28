@@ -91,7 +91,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Integrated approach */}
-      <section id="integrated" aria-labelledby="integrated-heading" className="section-y scroll-mt-24 bg-bg-2">
+      <section id="integrated" aria-labelledby="integrated-heading" className="section-y band scroll-mt-24">
         <div className="container-x grid-cols-site gap-y-12">
           <div className="col-span-4 md:col-span-8 lg:col-span-5">
             <h2 id="integrated-heading" className="text-h2">

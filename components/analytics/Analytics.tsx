@@ -107,7 +107,7 @@ function ConsentBanner({ consent }: { consent: Consent }) {
     <div
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-3 bottom-3 z-[45] mx-auto max-w-2xl rounded-[var(--radius-md)] border border-line bg-surface p-5 shadow-[0_24px_60px_-28px_hsl(var(--shadow-color)/0.5)] max-lg:bottom-[84px]"
+      className="fixed inset-x-3 bottom-3 z-[45] mx-auto max-w-2xl rounded-[var(--radius-md)] border border-line paper p-5 shadow-[0_24px_60px_-28px_hsl(var(--shadow-color)/0.5)] max-lg:bottom-[84px]"
     >
       <p className="text-sm text-ink">
         We&apos;d like to use analytics cookies (Google Analytics and Meta Pixel) to understand how visitors use this
@@ -120,7 +120,7 @@ function ConsentBanner({ consent }: { consent: Consent }) {
         <button
           type="button"
           onClick={() => setConsent("granted")}
-          className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary"
+          className="inline-flex h-10 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent"
         >
           Accept analytics
         </button>

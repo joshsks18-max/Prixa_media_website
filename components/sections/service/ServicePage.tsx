@@ -47,7 +47,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
           </>
         }
         visual={
-          <div className="relative mx-auto max-w-md rounded-[var(--radius-lg)] border border-line bg-surface p-6">
+          <div className="relative mx-auto max-w-md rounded-[var(--radius-lg)] border border-line paper p-6">
             <p className="flex items-center gap-2 text-sm font-semibold text-ink">
               <ServiceMark motif={s.motif} className="size-8" />
               {s.name}
@@ -78,7 +78,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
       </section>
 
       {/* Offerings */}
-      <section id="offerings" aria-labelledby="offerings-heading" className="section-y scroll-mt-24 bg-bg-2">
+      <section id="offerings" aria-labelledby="offerings-heading" className="section-y band scroll-mt-24">
         <div className="container-x">
           <div className="grid-cols-site gap-y-5">
             <h2 id="offerings-heading" className="text-h2 col-span-4 md:col-span-8 lg:col-span-6">
@@ -116,7 +116,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
             <ul className="mt-8 space-y-3">
               {s.audience.map((a) => (
                 <li key={a} className="flex gap-3 text-ink">
-                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
                   {a}
                 </li>
               ))}
@@ -145,7 +145,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
       </section>
 
       {/* Deliverables + benefits */}
-      <section aria-labelledby="deliverables-heading" className="section-y bg-accent-bg/60">
+      <section aria-labelledby="deliverables-heading" className="section-y bg-bg-2">
         <div className="container-x grid-cols-site gap-y-12">
           <div className="col-span-4 md:col-span-8 lg:col-span-5">
             <h2 id="deliverables-heading" className="text-h2">
@@ -169,7 +169,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
             </p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">
               {s.benefits.map((b) => (
-                <li key={b.title} className="rounded-[var(--radius-md)] border border-line bg-surface p-6">
+                <li key={b.title} className="rounded-[var(--radius-md)] border border-line paper p-6">
                   <h3 className="font-display text-lg font-bold text-ink">{b.title}</h3>
                   <p className="mt-2 text-[0.9375rem] text-ink-2">{b.body}</p>
                 </li>

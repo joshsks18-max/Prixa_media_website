@@ -245,7 +245,7 @@ export function GuidedChat() {
 }
 
 const primaryBtn =
-  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-primary-hover";
+  "inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover";
 const secondaryBtn =
   "inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line text-sm font-semibold text-ink hover:border-primary";
 

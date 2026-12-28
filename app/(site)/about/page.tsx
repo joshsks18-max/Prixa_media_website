@@ -45,11 +45,11 @@ export default function AboutPage() {
 
       <section aria-label="Mission and vision" className="px-3 sm:px-4">
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
-          <div className="rounded-[var(--radius-lg)] bg-[#111C38] p-10 text-white md:p-14 dark:bg-surface">
-            <h2 className="text-sm font-semibold text-[#A5C7FF]">Mission</h2>
-            <p className="mt-6 font-display text-2xl font-bold leading-snug text-white md:text-3xl">{about.mission}</p>
+          <div className="rounded-[var(--radius-lg)] paper p-10 md:p-14">
+            <h2 className="text-sm font-semibold text-primary">Mission</h2>
+            <p className="mt-6 font-display text-2xl font-bold leading-snug md:text-3xl">{about.mission}</p>
           </div>
-          <div className="rounded-[var(--radius-lg)] bg-primary p-10 text-on-primary md:p-14">
+          <div className="rounded-[var(--radius-lg)] band p-10 md:p-14">
             <h2 className="text-sm font-semibold opacity-80">Vision</h2>
             <p className="mt-6 font-display text-2xl font-bold leading-snug md:text-3xl">{about.vision}</p>
           </div>

@@ -102,7 +102,7 @@ export function ChatLeadForm({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-3 inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
+          className="mt-3 inline-flex h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent"
         >
           Request a free callback
         </button>
@@ -165,7 +165,7 @@ export function ChatLeadForm({
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex h-10 items-center rounded-full bg-primary px-4 font-semibold text-on-primary disabled:opacity-60"
+            className="inline-flex h-10 items-center rounded-full bg-accent px-4 font-semibold text-on-accent disabled:opacity-60"
           >
             {busy ? "Sending…" : "Send my details"}
           </button>

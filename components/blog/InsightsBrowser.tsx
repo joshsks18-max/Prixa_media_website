@@ -70,7 +70,7 @@ export function InsightsBrowser({ posts, categories }: { posts: PostSummary[]; c
                 setPage(1);
               }}
               className={`h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
-                category === c.slug ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink hover:border-line-strong"
+                category === c.slug ? "border-accent bg-accent text-on-accent" : "border-line paper text-ink hover:border-line-strong"
               }`}
             >
               {c.name}
@@ -88,7 +88,7 @@ export function InsightsBrowser({ posts, categories }: { posts: PostSummary[]; c
               setPage(1);
             }}
             placeholder="Search articles"
-            className="h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface pl-10 pr-3 text-ink placeholder:text-ink-2"
+            className="h-11 w-full rounded-[var(--radius-sm)] border border-line-strong paper pl-10 pr-3 text-ink placeholder:text-ink-2"
           />
         </label>
       </div>
