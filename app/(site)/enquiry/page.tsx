@@ -26,7 +26,7 @@ export default function EnquiryPage() {
             </h1>
             <p className="text-lead mt-6">{enquiryPage.body}</p>
 
-            <div className="mt-10 border-t border-line pt-8">
+            <div className="mt-10 border-t border-line pt-8 lg:band lg:rounded-[var(--radius-md)] lg:border-t-0 lg:p-6">
               <h2 className="font-display text-lg font-bold text-ink">What happens next</h2>
               <ol className="mt-5 space-y-4">
                 {onboardingSteps.map((s, i) => (

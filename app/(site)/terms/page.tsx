@@ -16,6 +16,7 @@ export default function TermsPage() {
       updated={legalUpdated}
       intro="Please read these terms before using this website."
       sections={termsSections}
+      tangerine={[1, 3, 6, 8]}
     />
   );
 }

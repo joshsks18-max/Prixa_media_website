@@ -180,7 +180,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
       </section>
 
       {/* Connected services */}
-      <section aria-labelledby="connected-heading" className="section-y">
+      <section aria-labelledby="connected-heading" className="band section-y">
         <div className="container-x">
           <h2 id="connected-heading" className="text-h2 max-w-3xl">
             Works even better with

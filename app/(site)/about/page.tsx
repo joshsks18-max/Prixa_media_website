@@ -43,7 +43,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-label="Mission and vision" className="px-3 sm:px-4">
+      <section aria-label="Mission and vision" className="px-3 pb-[var(--section-y)] sm:px-4">
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
           <div className="rounded-[var(--radius-lg)] paper p-10 md:p-14">
             <h2 className="text-sm font-semibold text-primary">Mission</h2>
@@ -56,7 +56,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="values-heading" className="section-y">
+      <section aria-labelledby="values-heading" className="band section-y">
         <div className="container-x">
           <h2 id="values-heading" className="text-h2 max-w-3xl">
             What we value
@@ -74,7 +74,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-label="How we work" className="band section-y">
+      <section aria-label="How we work" className="section-y">
         <div className="container-x grid gap-14 lg:grid-cols-2 lg:gap-20">
           {[about.philosophy, about.team].map((block) => (
             <div key={block.title}>

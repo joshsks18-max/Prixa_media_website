@@ -5,8 +5,8 @@ import { Icon } from "@/components/ui/Icon";
 
 export function NotFoundContent() {
   return (
-    <section aria-labelledby="nf-heading" className="container-x py-12 md:py-20">
-      <div className="band rounded-[var(--radius-lg)] px-6 py-16 md:p-16">
+    <section aria-labelledby="nf-heading" className="container-x max-md:band py-14 md:py-16">
+      <div className="band rounded-[var(--radius-lg)] max-md:rounded-none max-md:pb-8 md:p-16">
         <p className="font-display text-sm font-bold text-primary">Error 404</p>
         <h1 id="nf-heading" className="text-display mt-4 max-w-2xl">
           We couldn&apos;t decode that page.
@@ -26,7 +26,7 @@ export function NotFoundContent() {
           <li key={s.slug}>
             <Link
               href={s.href}
-              className="group paper flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius-md)] px-4 py-4 font-semibold sm:px-5 text-ink hover:text-primary"
+              className="group paper flex min-h-16 items-center md:min-h-24 justify-between gap-3 rounded-[var(--radius-md)] px-4 py-4 font-semibold sm:px-5 text-ink hover:text-primary"
             >
               {s.name}
               <Icon name="arrow-right" size={17} className="shrink-0" />
