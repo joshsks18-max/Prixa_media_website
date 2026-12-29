@@ -56,7 +56,7 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
         })}
       />
       <article aria-labelledby="article-title">
-        <header className="band">
+        <header className="border-b border-line bg-[linear-gradient(180deg,var(--bg)_0%,var(--bg-2)_100%)]">
           <div className="container-x py-12 md:py-16">
             <div className="mx-auto max-w-3xl">
               <Breadcrumbs
