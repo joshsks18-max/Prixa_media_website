@@ -16,6 +16,7 @@ export default function PrivacyPage() {
       updated={legalUpdated}
       intro="This policy explains what information Prixa Media collects through this website, why, and the choices you have."
       sections={privacySections}
+      tangerine={[1, 4, 7]}
     />
   );
 }

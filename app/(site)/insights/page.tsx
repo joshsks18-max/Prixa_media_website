@@ -19,6 +19,7 @@ export default async function InsightsPage() {
   return (
     <>
       <PageHero
+        tone="band"
         crumbs={[{ name: "Insights", path: "/insights" }]}
         title="Insights"
         lead={<p>Clear, practical ideas on branding, marketing, websites and automation, written for business owners who want to grow.</p>}
