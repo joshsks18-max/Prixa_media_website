@@ -18,7 +18,7 @@ const socialLabels: Record<string, string> = {
 export function Footer() {
   const social = activeSocialLinks();
   return (
-    <footer className="border-t border-line pb-28 pt-16 lg:pb-12" aria-labelledby="footer-heading">
+    <footer className="border-t border-line bg-bg-2 pb-28 pt-16 lg:pb-12" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>

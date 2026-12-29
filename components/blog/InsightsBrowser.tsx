@@ -33,7 +33,7 @@ export function InsightsBrowser({ posts, categories }: { posts: PostSummary[]; c
 
   if (posts.length === 0) {
     return (
-      <div className="rounded-[var(--radius-md)] border border-line paper px-6 py-14 text-center">
+      <div className="rounded-[var(--radius-md)] border border-dashed border-line-strong paper px-6 py-14 text-center">
         <h2 className="text-h3">Articles are on the way</h2>
         <p className="mx-auto mt-3 max-w-xl text-ink-2">
           We are preparing practical guides on branding, marketing, websites and automation. In the meantime, ask us anything in a free 15-minute consultation.

@@ -25,9 +25,9 @@ export function ConsultationBand({
             <h2 id={headingId} className="text-display">
               {headline}
             </h2>
-            <p className="mt-6 max-w-xl text-lg opacity-90 md:text-xl">{body}</p>
+            <p className="mt-6 max-w-xl text-lg text-ink-2 md:text-xl">{body}</p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/enquiry" size="lg" icon="arrow-right">
+              <ButtonLink href="/enquiry" variant="inverse" size="lg" icon="arrow-right">
                 {finalCta.primary}
               </ButtonLink>
               <a

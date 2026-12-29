@@ -339,47 +339,45 @@ export function EnquiryForm() {
         <input ref={honeypot} id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
 
-      <fieldset>
-        <legend className="font-semibold text-ink">Privacy and contact preferences</legend>
-        <div className="mt-3 space-y-4">
-          <label className="flex items-start gap-3">
-            <input
-              id="consentContact"
-              type="checkbox"
-              checked={values.consentContact}
-              onChange={(e) => update("consentContact", e.target.checked)}
-              aria-invalid={errors.consentContact ? true : undefined}
-              aria-describedby={errors.consentContact ? "consentContact-error" : undefined}
-              className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
-            />
-            <span className="text-[0.9375rem] text-ink">
-              {consentWording.contact} <span aria-hidden="true" className="text-danger">*</span>{" "}
-              <a href="/privacy-policy" target="_blank" className="text-primary underline">
-                Read the privacy policy
-              </a>
-            </span>
-          </label>
-          {errors.consentContact && <ErrorText id="consentContact-error">{errors.consentContact}</ErrorText>}
-          <p className="text-sm text-ink-2">Optional follow-ups (you can change your mind at any time):</p>
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              checked={values.consentMarketingEmail}
-              onChange={(e) => update("consentMarketingEmail", e.target.checked)}
-              className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
-            />
-            <span className="text-[0.9375rem] text-ink">{consentWording.marketingEmail}</span>
-          </label>
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              checked={values.consentWhatsapp}
-              onChange={(e) => update("consentWhatsapp", e.target.checked)}
-              className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
-            />
-            <span className="text-[0.9375rem] text-ink">{consentWording.whatsapp}</span>
-          </label>
-        </div>
+      <fieldset className="space-y-4 rounded-[var(--radius-md)] border border-line p-5">
+        <legend className="px-1 text-sm font-semibold text-ink">Privacy and contact preferences</legend>
+        <label className="flex items-start gap-3">
+          <input
+            id="consentContact"
+            type="checkbox"
+            checked={values.consentContact}
+            onChange={(e) => update("consentContact", e.target.checked)}
+            aria-invalid={errors.consentContact ? true : undefined}
+            aria-describedby={errors.consentContact ? "consentContact-error" : undefined}
+            className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
+          />
+          <span className="text-[0.9375rem] text-ink">
+            {consentWording.contact} <span aria-hidden="true" className="text-danger">*</span>{" "}
+            <a href="/privacy-policy" target="_blank" className="text-primary underline">
+              Read the privacy policy
+            </a>
+          </span>
+        </label>
+        {errors.consentContact && <ErrorText id="consentContact-error">{errors.consentContact}</ErrorText>}
+        <p className="text-sm text-ink-2">Optional follow-ups (you can change your mind at any time):</p>
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            checked={values.consentMarketingEmail}
+            onChange={(e) => update("consentMarketingEmail", e.target.checked)}
+            className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
+          />
+          <span className="text-[0.9375rem] text-ink">{consentWording.marketingEmail}</span>
+        </label>
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            checked={values.consentWhatsapp}
+            onChange={(e) => update("consentWhatsapp", e.target.checked)}
+            className="mt-1 size-[18px] shrink-0 accent-[var(--primary)]"
+          />
+          <span className="text-[0.9375rem] text-ink">{consentWording.whatsapp}</span>
+        </label>
       </fieldset>
 
       <Turnstile key={round} onToken={setToken} />
